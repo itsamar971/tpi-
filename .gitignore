@@ -1,0 +1,22 @@
+node_modules
+dist
+dist-ssr
+*.local
+
+
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea
+
+*.log
+npm-debug.log*
+
+# Local build cache
+*.tsbuildinfo
+
+# Local agent skills (not part of the site)
+.agents/
+.claude/
+skills-lock.json
+nul

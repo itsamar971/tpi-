@@ -1,0 +1,300 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --navy-950: #0c0c0e;
+    --navy-900: #141416;
+    --navy-700: #26262a;
+    --royal: #1e4fa8;
+    --gold: #1e4fa8;
+    --gold-soft: #8fa9e6;
+    --steel-100: #f4f4f2;
+    --steel-300: #dcdcd9;
+    --white: #ffffff;
+    --ink: #111113;
+    --muted: #5e5e63;
+
+    --c-navy-950: 12 12 14;
+    --c-navy-900: 20 20 22;
+    --c-navy-700: 38 38 42;
+    --c-royal: 30 79 168;
+    --c-gold: 30 79 168;
+    --c-gold-soft: 143 169 230;
+    --c-steel-100: 244 244 242;
+    --c-steel-300: 220 220 217;
+    --c-white: 255 255 255;
+    --c-ink: 17 17 19;
+    --c-muted: 94 94 99;
+
+    --radius: 14px;
+    --section-pad: 72px;
+    --header-h: 72px;
+  }
+  @media (min-width: 900px) {
+    :root {
+      --section-pad: 120px;
+      --header-h: 84px;
+    }
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: auto;
+  }
+  body {
+    @apply bg-white font-sans text-ink;
+    overflow-x: hidden;
+  }
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+  .lenis.lenis-stopped {
+    overflow: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display font-extrabold;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: var(--gold);
+    color: var(--navy-950);
+  }
+
+  /* Focus rings: royal on light fields, gold on dark fields. */
+  :focus-visible {
+    outline: 2px solid var(--royal);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  .on-dark :focus-visible {
+    outline-color: var(--gold-soft);
+  }
+  /* Route headings receive programmatic focus for screen readers; no ring. */
+  [tabindex='-1']:focus {
+    outline: none !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .shell {
+    @apply mx-auto w-full max-w-shell px-5 sm:px-8;
+  }
+
+  .section-pad {
+    padding-block: var(--section-pad);
+  }
+
+  /* Eyebrow: gold on dark; on light fields the text goes royal and the gold
+     lives only in the rule, so gold never sits on white as text. */
+  .eyebrow {
+    @apply inline-flex items-center gap-3 font-display text-eyebrow font-bold uppercase;
+    color: var(--muted);
+  }
+  .eyebrow::before {
+    content: '';
+    width: 28px;
+    height: 2px;
+    background: var(--gold);
+    border-radius: 2px;
+  }
+  .on-dark .eyebrow {
+    color: rgba(255, 255, 255, 0.72);
+  }
+  .on-dark .text-gold {
+    color: rgba(255, 255, 255, 0.6);
+  }
+
+  /* Blueprint grid — minor 24px / major 120px, white at ~4%. */
+  .bp-grid {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+      linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    background-size:
+      120px 120px,
+      120px 120px,
+      24px 24px,
+      24px 24px;
+  }
+  .bp-grid--light {
+    background-image:
+      linear-gradient(rgba(17, 17, 19, 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(17, 17, 19, 0.045) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  /* Card with a gold border that sweeps around on hover — four edges, each
+     scaled from 0, staggered. Transform-only. */
+  .sweep {
+    position: relative;
+    isolation: isolate;
+  }
+  .sweep > .sweep-edge {
+    position: absolute;
+    background: var(--gold);
+    pointer-events: none;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 2;
+  }
+  .sweep > .sweep-t {
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition-delay: 0.21s;
+  }
+  .sweep > .sweep-r {
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 2px;
+    transform: scaleY(0);
+    transform-origin: top;
+    transition-delay: 0.14s;
+  }
+  .sweep > .sweep-b {
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition-delay: 0.07s;
+  }
+  .sweep > .sweep-l {
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 2px;
+    transform: scaleY(0);
+    transform-origin: bottom;
+    transition-delay: 0s;
+  }
+  .sweep:hover > .sweep-t,
+  .sweep:focus-within > .sweep-t {
+    transform: scaleX(1);
+    transition-delay: 0s;
+  }
+  .sweep:hover > .sweep-r,
+  .sweep:focus-within > .sweep-r {
+    transform: scaleY(1);
+    transition-delay: 0.07s;
+  }
+  .sweep:hover > .sweep-b,
+  .sweep:focus-within > .sweep-b {
+    transform: scaleX(1);
+    transition-delay: 0.14s;
+  }
+  .sweep:hover > .sweep-l,
+  .sweep:focus-within > .sweep-l {
+    transform: scaleY(1);
+    transition-delay: 0.21s;
+  }
+  .sweep .sweep-icon {
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .sweep:hover .sweep-icon,
+  .sweep:focus-within .sweep-icon {
+    transform: rotate(-4deg) translateY(-4px) scale(1.04);
+  }
+  .lift {
+    transition:
+      transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .lift:hover,
+  .lift:focus-within {
+    transform: translateY(-6px);
+    @apply shadow-lift;
+  }
+
+  /* Anatomy-style isometric art: paper solids, fine ink edges. */
+  svg.iso-art polygon,
+  svg.iso-art path:not([fill='none']),
+  svg.iso-art ellipse:not([fill='none']),
+  svg.iso-art circle:not([fill='none']),
+  svg.iso-art rect:not([fill='none']) {
+    stroke: #8a8a8f;
+    stroke-width: 0.9;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+  svg.iso-art polyline,
+  svg.iso-art line,
+  svg.iso-art path[fill='none'],
+  svg.iso-art ellipse[fill='none'],
+  svg.iso-art circle[fill='none'],
+  svg.iso-art rect[fill='none'] {
+    vector-effect: non-scaling-stroke;
+  }
+  svg.iso-art [data-nostroke],
+  svg.iso-art [data-nostroke] * {
+    stroke: none !important;
+  }
+  svg.iso-art [data-edge] {
+    fill: none !important;
+    stroke: #8a8a8f;
+    stroke-width: 0.9;
+    vector-effect: non-scaling-stroke;
+  }
+  svg.iso-art path[data-facet] {
+    stroke: #d4d4d6;
+    stroke-width: 0.6;
+  }
+  svg.iso-compact [data-edge],
+  svg.iso-compact polygon,
+  svg.iso-compact path:not([fill='none']) {
+    stroke-width: 0.6;
+  }
+
+  /* Small iso icons drop their fine detail. */
+  .iso-compact [data-detail] {
+    display: none;
+  }
+
+  .field {
+    @apply block w-full rounded-[10px] border border-steel-300 bg-white px-4 py-3 text-[15px] text-ink transition-colors placeholder:text-muted/70;
+  }
+  .field:focus {
+    outline: none;
+    border-color: var(--royal);
+    box-shadow: 0 0 0 3px rgba(30, 79, 168, 0.15);
+  }
+  .field[aria-invalid='true'] {
+    border-color: #c0392b;
+  }
+
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+}

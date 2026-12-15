@@ -1,0 +1,12 @@
+{
+  "name": "VINSPEQ — Global Industrial Inspection & Quality Assurance",
+  "short_name": "VINSPEQ",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#F7F7F5",
+  "theme_color": "#F7F7F5",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}
