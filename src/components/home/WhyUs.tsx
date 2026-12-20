@@ -45,7 +45,7 @@ export function WhyUs({
               )}
             >
               <div className="flex items-start gap-4">
-                <span className={cn('grid h-14 w-14 shrink-0 place-items-center rounded-[12px]', dark ? 'bg-white/[0.06] text-white' : 'bg-[#f4f4f1] text-ink')}>
+                <span className={cn('grid h-14 w-14 shrink-0 place-items-center rounded-none', dark ? 'bg-white/[0.06] text-white' : 'bg-[#f4f4f1] text-ink')}>
                   <LineIcon name={w.icon} className="h-8 w-8" strokeWidth={2} />
                 </span>
                 <div>

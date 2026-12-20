@@ -68,7 +68,7 @@ function MissionVision() {
             <article key={c.k} data-mv="" className={`relative overflow-hidden rounded-brand p-8 md:p-10 ${i ? 'bg-navy-900 text-white' : 'bg-white shadow-soft'}`}>
               {i === 1 && <div className="bp-grid" aria-hidden="true" />}
               <div className="relative">
-                <span className={`grid h-14 w-14 place-items-center rounded-[12px] ${i ? 'bg-white/[0.06] text-white' : 'bg-[#f4f4f1] text-ink'}`}>
+                <span className={`grid h-14 w-14 place-items-center rounded-none ${i ? 'bg-white/[0.06] text-white' : 'bg-[#f4f4f1] text-ink'}`}>
                   <LineIcon name={c.icon} className="h-8 w-8" />
                 </span>
                 <h3 className="mt-6 font-display text-2xl font-semibold">Our {c.k}</h3>

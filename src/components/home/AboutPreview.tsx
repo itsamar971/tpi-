@@ -92,7 +92,7 @@ export function AboutPreview() {
           <div className="px-4 py-10 sm:px-10">
             <IsoFlange className="h-auto w-full" />
           </div>
-          <div data-readout="" className="absolute bottom-5 right-5 rounded-[10px] bg-navy-900 px-4 py-3 text-white shadow-soft">
+          <div data-readout="" className="absolute bottom-5 right-5 rounded-none bg-navy-900 px-4 py-3 text-white shadow-soft">
             <p className="font-display text-[12px] font-semibold text-gold">Dimensional check</p>
             <p className="mt-0.5 flex items-center gap-2 font-display text-[15px] font-semibold tnum">OD within tolerance <svg viewBox="0 0 16 16" className="h-4 w-4 text-gold-soft" aria-label="passed"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="square" /></svg></p>
           </div>

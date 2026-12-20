@@ -34,11 +34,29 @@ export function IsoArt({ name, className }: { name: string; className?: string }
   const [svg, setSvg] = useState('');
   const meta = FIGURES[name];
 
+  // Fetch the drawing only when it comes within about a screen of view.
   useEffect(() => {
     let alive = true;
-    load(name).then((text) => alive && setSvg(text));
+    const el = ref.current;
+    const fetchIt = () => load(name).then((text) => alive && setSvg(text));
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      fetchIt();
+      return () => {
+        alive = false;
+      };
+    }
+    const near = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        near.disconnect();
+        fetchIt();
+      },
+      { rootMargin: '120% 0px 120% 0px' },
+    );
+    near.observe(el);
     return () => {
       alive = false;
+      near.disconnect();
     };
   }, [name]);
 
@@ -72,6 +90,8 @@ export function IsoArt({ name, className }: { name: string; className?: string }
       const live = visible && !reduce.matches && (!small || hovered || warm);
       if (live) el.unpauseAnimations();
       else el.pauseAnimations();
+      // CSS animations (flames, flows, sparks) are not covered by pauseAnimations.
+      el.toggleAttribute('data-paused', !live);
     };
 
     // Hidden until it is built, so nothing flashes in place first.

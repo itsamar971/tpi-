@@ -195,7 +195,7 @@ function MapFrame({ office }: { office: Office }) {
     return () => io.disconnect();
   }, []);
   return (
-    <div ref={ref} className="relative aspect-[16/10] overflow-hidden rounded-[12px] bg-steel-300">
+    <div ref={ref} className="relative aspect-[16/10] overflow-hidden rounded-none bg-steel-300">
       {show ? (
         <iframe
           title={`Map: VINSPEQ ${office.city} office`}
@@ -226,7 +226,7 @@ function FormSection() {
   return (
     <Section ref={ref} variant="light" aria-labelledby="form-title">
       <div className="shell grid gap-10 lg:grid-cols-[1.35fr_0.65fr]">
-        <div data-formcard="" className="rounded-[20px] border border-steel-300 bg-white p-6 shadow-soft sm:p-10">
+        <div data-formcard="" className="rounded-none border border-steel-300 bg-white p-6 shadow-soft sm:p-10">
           <SectionHeader id="form-title" eyebrow="Request inspection" title="Tell us what needs inspecting" intro="Share the scope and we’ll come back with inspector availability and a quotation." />
           <div className="mt-8">
             <ContactForm />
@@ -293,7 +293,7 @@ function Offices() {
         <SectionHeader id="offices-title" eyebrow="Our offices" title="Find us" />
         <div className="mt-10 grid gap-6 md:grid-cols-2">
           {OFFICES.map((o) => (
-            <article key={o.id} data-oc="" className={cn('rounded-[20px] bg-white p-5 shadow-soft')}>
+            <article key={o.id} data-oc="" className={cn('rounded-none bg-white p-5 shadow-soft')}>
               <MapFrame office={o} />
               <div className="flex flex-wrap items-end justify-between gap-3 px-2 pb-1 pt-5">
                 <div>

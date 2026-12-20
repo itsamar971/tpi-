@@ -25,7 +25,7 @@ type Story = {
   durations: number[];
   rope: { top: [number, number]; bottom: [number, number] };
 };
-type Item = { el: SVGGElement; name: string; k: number; ride?: string; lift: number; dx: number; dy: number; key: number; hidden: boolean };
+type Item = { el: SVGGElement; name: string; k: number; ride?: string; lift: number; dx: number; dy: number; key: number; hidden: boolean; tf: string; op: string };
 
 const LAST = 9;
 const CRANE = [2.75, 7.85] as const;
@@ -59,14 +59,26 @@ export function LineInspection({ variant = 'light', divider = 'rule', from = 'li
   useEffect(() => {
     let alive = true;
     let stop = () => {};
-    Promise.all([fetch('/iso/line.svg').then((r) => r.text()), fetch('/iso/line.json').then((r) => r.json() as Promise<Story>)]).then(([svgText, data]) => {
-      if (!alive || !host.current) return;
-      host.current.innerHTML = svgText;
-      setStory(data);
-      stop = play(host.current, section.current!, data, { setStep, setTicked, api });
-    });
+    const load = () =>
+      Promise.all([fetch('/iso/line.svg').then((r) => r.text()), fetch('/iso/line.json').then((r) => r.json() as Promise<Story>)]).then(([svgText, data]) => {
+        if (!alive || !host.current) return;
+        host.current.innerHTML = svgText;
+        setStory(data);
+        stop = play(host.current, section.current!, data, { setStep, setTicked, api });
+      });
+    // The drawing is large: fetch it only when the section comes within about a screen of view.
+    const near = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        near.disconnect();
+        load();
+      },
+      { rootMargin: '120% 0px 120% 0px' },
+    );
+    if (section.current) near.observe(section.current);
     return () => {
       alive = false;
+      near.disconnect();
       stop();
     };
   }, []);
@@ -150,9 +162,11 @@ function play(
     dy: +(el.dataset.dy ?? 0),
     key: 0,
     hidden: false,
+    tf: '',
+    op: '',
   }));
   const layer = items[0].el.parentNode as SVGGElement;
-  const fx = [...svg.querySelectorAll<SVGGElement>('g.li-fx')].map((el) => ({ el, ride: el.dataset.ride!, dx: +el.dataset.dx!, dy: +el.dataset.dy! }));
+  const fx = [...svg.querySelectorAll<SVGGElement>('g.li-fx')].map((el) => ({ el, ride: el.dataset.ride!, dx: +el.dataset.dx!, dy: +el.dataset.dy!, hidden: false, tf: '' }));
   const ticks = [...svg.querySelectorAll<SVGPathElement>('.li-tick')];
   const half = S.park / 2;
   // The live rope from the hoist down to the moving hook block.
@@ -178,6 +192,8 @@ function play(
   let raf = 0;
   let visible = false;
   let started = false;
+  let ropeD = '';
+  let wake = 0;
 
   const sharesAt = (t: number) => {
     const out: Record<string, number> = {};
@@ -210,25 +226,49 @@ function play(
         it.hidden = hide;
       }
       if (hide) continue;
-      if (it.ride) it.el.setAttribute('transform', `translate(${(it.dx * s).toFixed(2)} ${(it.dy * s).toFixed(2)})`);
+      // Only write what changed: every attribute write makes the browser restyle part of a large SVG.
+      if (it.ride) {
+        const tf = `translate(${(it.dx * s).toFixed(2)} ${(it.dy * s).toFixed(2)})`;
+        if (tf !== it.tf) {
+          it.el.setAttribute('transform', tf);
+          it.tf = tf;
+        }
+      }
       it.key = it.k + it.lift * s;
     }
     for (const c of crateItems) {
       const s = sh[c.ride!];
       const edge = Math.min(1, s / 0.06, (1 - s) / 0.06);
-      c.el.style.opacity = String(Math.max(0, edge) * fadeStop);
+      const op = (Math.max(0, edge) * fadeStop).toFixed(3);
+      if (op !== c.op) {
+        c.el.style.opacity = op;
+        c.op = op;
+      }
     }
     for (const f of fx) {
       const s = sh[f.ride] ?? 0;
       const hide = s < half;
-      f.el.style.display = hide ? 'none' : '';
-      if (!hide) f.el.setAttribute('transform', `translate(${(f.dx * s).toFixed(2)} ${(f.dy * s).toFixed(2)})`);
+      if (hide !== f.hidden) {
+        f.el.style.display = hide ? 'none' : '';
+        f.hidden = hide;
+      }
+      if (!hide) {
+        const tf = `translate(${(f.dx * s).toFixed(2)} ${(f.dy * s).toFixed(2)})`;
+        if (tf !== f.tf) {
+          f.el.setAttribute('transform', tf);
+          f.tf = tf;
+        }
+      }
     }
     if (block && !block.hidden) {
       const s = sh.hook;
       const [tx, ty] = S.rope.top;
       const [bx, by] = S.rope.bottom;
-      rope.setAttribute('d', `M${(tx - block.dx * s).toFixed(2)} ${(ty - block.dy * s).toFixed(2)}L${bx} ${by}`);
+      const d = `M${(tx - block.dx * s).toFixed(2)} ${(ty - block.dy * s).toFixed(2)}L${bx} ${by}`;
+      if (d !== ropeD) {
+        rope.setAttribute('d', d);
+        ropeD = d;
+      }
     }
     // Paint order: only touch the DOM when the order changes.
     const next = items.filter((i) => !i.hidden).sort((a, b) => a.key - b.key);
@@ -238,8 +278,10 @@ function play(
       layer.appendChild(frag);
       order = next;
     }
-    svg.dataset.state = run ? 'run' : T < 0.55 || T > 8.6 ? 'stop' : 'hold';
-    svg.dataset.press = sh.estop > 0.5 ? '1' : '0';
+    const state = run ? 'run' : T < 0.55 || T > 8.6 ? 'stop' : 'hold';
+    if (svg.dataset.state !== state) svg.dataset.state = state;
+    const press = sh.estop > 0.5 ? '1' : '0';
+    if (svg.dataset.press !== press) svg.dataset.press = press;
     const nTicks = within([[S.ticks.t0, 8.85]], T) ? Math.min(S.ticks.n, Math.max(0, Math.floor((T - S.ticks.t0) / S.ticks.dt) + 1)) : 0;
     if (nTicks !== shownTicks) {
       ticks.forEach((p) => p.classList.toggle('is-on', +(p.dataset.tick ?? 0) < nTicks));
@@ -284,6 +326,17 @@ function play(
       target = Math.round(T) + 1;
     }
     draw(now);
+    // At rest with the line stopped nothing moves: sleep, and wake for the idle tour.
+    const still = T === target && trolleyT >= 1 && !running(T);
+    if (visible && still) {
+      raf = 0;
+      if (started && !reduced) {
+        const due = Math.max(lastTouch + 12000, settledAt + (T === 0 ? 7000 : 4200)) - now;
+        clearTimeout(wake);
+        wake = window.setTimeout(kick, Math.max(16, due + 16));
+      }
+      return;
+    }
     raf = visible ? requestAnimationFrame(tick) : 0;
   }
 
@@ -298,6 +351,7 @@ function play(
   };
   const kick = () => {
     if (!visible) visible = onScreen();
+    clearTimeout(wake);
     if (!raf && visible) {
       last = performance.now();
       raf = requestAnimationFrame(tick);
@@ -368,6 +422,7 @@ function play(
   return () => {
     io.disconnect();
     cancelAnimationFrame(raf);
+    clearTimeout(wake);
     svg.removeEventListener('pointerdown', onPress);
     window.removeEventListener('keydown', onKey);
   };

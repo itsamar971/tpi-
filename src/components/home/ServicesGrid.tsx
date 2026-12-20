@@ -12,7 +12,7 @@ export function ServiceCard({ s, index }: { s: Service; index: number }) {
     <li data-card="" className="sweep lift h-full overflow-hidden rounded-brand bg-white shadow-soft">
       <TLink to={`/services/${s.slug}`} className="flex h-full flex-col p-6 outline-none">
         <div className="flex items-start justify-between">
-          <span className="relative grid h-24 w-28 place-items-center overflow-hidden rounded-[12px] border border-ink/10 bg-[#f7f7f5] p-2">
+          <span className="relative grid h-24 w-28 place-items-center overflow-hidden rounded-none border border-ink/10 bg-[#f7f7f5] p-2">
             <Iso name={s.iso} compact className="sweep-icon relative h-full w-full" />
           </span>
           <span className="font-display text-[12px] font-semibold text-steel-300">{String(index + 1).padStart(2, '0')}</span>

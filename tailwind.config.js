@@ -26,7 +26,7 @@ export default {
         sans: ['Inter', 'system-ui', 'sans-serif'],
       },
       borderRadius: {
-        brand: '14px',
+        brand: '0px',
       },
       boxShadow: {
         soft: '0 1px 2px rgba(10,31,68,0.06), 0 8px 24px -8px rgba(10,31,68,0.14)',

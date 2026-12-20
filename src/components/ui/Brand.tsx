@@ -43,7 +43,7 @@ export function IsoBadge({ className = '', tone = 'dark' }: { className?: string
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-2.5 rounded-full border py-1.5 pl-1.5 pr-4 font-display text-[13px] font-semibold',
+        'inline-flex items-center gap-2.5 rounded-none border py-1.5 pl-1.5 pr-4 font-display text-[13px] font-semibold',
         tone === 'dark' ? 'border-white/20 bg-white/5 text-white' : 'border-ink/15 bg-white text-ink',
         className,
       )}
@@ -62,7 +62,7 @@ export function Chip({ children, tone = 'light', className = '' }: { children: R
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-2 rounded-full px-3 py-1 text-[13px] font-medium',
+        'inline-flex items-center gap-2 rounded-none px-3 py-1 text-[13px] font-medium',
         tone === 'dark' ? 'border border-white/15 bg-white/5 text-white/85' : 'border border-navy-900/10 bg-white text-navy-900',
         className,
       )}

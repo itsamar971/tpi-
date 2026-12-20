@@ -45,7 +45,7 @@
 @keyframes li-buzz { to { transform: translate(0.3px, -0.2px); } }
 
 /* Controls under the drawing. */
-.li-btn { display: inline-flex; align-items: center; gap: 8px; height: 40px; min-width: 40px; justify-content: center; padding: 0 14px; border-radius: 8px; border: 1px solid rgb(10 10 10 / 0.14); background: #fff; color: #0a0a0a; font-size: 14px; font-weight: 500; transition: border-color 0.2s, background 0.2s; }
+.li-btn { display: inline-flex; align-items: center; gap: 8px; height: 40px; min-width: 40px; justify-content: center; padding: 0 14px; border-radius: 0; border: 1px solid rgb(10 10 10 / 0.14); background: #fff; color: #0a0a0a; font-size: 14px; font-weight: 500; transition: border-color 0.2s, background 0.2s; }
 .li-btn:hover:not(:disabled) { border-color: rgb(10 10 10 / 0.4); }
 .li-btn:disabled { opacity: 0.35; cursor: default; }
 .li-btn.is-primary { background: #0a0a0a; color: #fff; border-color: #0a0a0a; }
@@ -53,8 +53,8 @@
 .li-btn:focus-visible, .li-dot:focus-visible { outline: 2px solid #1e4fa8; outline-offset: 2px; }
 .li-dot { width: 8px; height: 8px; border-radius: 4px; background: rgb(10 10 10 / 0.18); transition: width 0.25s, background 0.25s; }
 .li-dot.is-on { width: 20px; background: #0a0a0a; }
-.li-key { display: inline-block; min-width: 20px; padding: 0 4px; border: 1px solid rgb(10 10 10 / 0.18); border-bottom-width: 2px; border-radius: 4px; text-align: center; font-size: 11px; line-height: 16px; }
-.li-box { display: inline-flex; width: 16px; height: 16px; border: 1px solid rgb(10 10 10 / 0.25); border-radius: 4px; }
+.li-key { display: inline-block; min-width: 20px; padding: 0 4px; border: 1px solid rgb(10 10 10 / 0.18); border-bottom-width: 2px; border-radius: 0; text-align: center; font-size: 11px; line-height: 16px; }
+.li-box { display: inline-flex; width: 16px; height: 16px; border: 1px solid rgb(10 10 10 / 0.25); border-radius: 0; }
 .li-box svg { width: 100%; height: 100%; fill: none; stroke: #1e4fa8; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 12; stroke-dashoffset: 12; transition: stroke-dashoffset 0.3s; }
 .li-box.is-on { border-color: #1e4fa8; }
 .li-box.is-on svg { stroke-dashoffset: 0; }

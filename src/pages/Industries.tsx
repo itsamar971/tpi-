@@ -17,7 +17,7 @@ function IndustryRow({ ind, i }: { ind: Industry; i: number }) {
   const flip = i % 2 === 1;
   return (
     <li id={ind.slug} data-row="" className="scroll-mt-28">
-      <article className={cn('grid items-center gap-8 rounded-[20px] border border-steel-300 bg-white p-6 md:grid-cols-[0.8fr_1.2fr] md:p-10', flip && 'md:grid-cols-[1.2fr_0.8fr]')}>
+      <article className={cn('grid items-center gap-8 rounded-none border border-steel-300 bg-white p-6 md:grid-cols-[0.8fr_1.2fr] md:p-10', flip && 'md:grid-cols-[1.2fr_0.8fr]')}>
         <div data-wipe="" className={cn('relative p-6', flip && 'md:order-2')}>
           <Iso name={ind.iso} className="relative mx-auto h-48 w-auto md:h-56" />
         </div>
@@ -33,7 +33,7 @@ function IndustryRow({ ind, i }: { ind: Industry; i: number }) {
           <ul className="mt-3 flex flex-wrap gap-2">
             {ind.services.map((slug) => (
               <li key={slug}>
-                <TLink to={`/services/${slug}`} className="rounded-full">
+                <TLink to={`/services/${slug}`} className="rounded-none">
                   <Chip className="bg-steel-100 transition-colors hover:border-royal hover:text-royal">{getService(slug)!.title}</Chip>
                 </TLink>
               </li>

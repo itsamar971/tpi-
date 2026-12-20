@@ -146,6 +146,11 @@ svg[data-fig] .fx-exhaust circle{fill:#5f6267;fill-opacity:.45}
 svg[data-fig] .fx-spark-glow{fill:#ffe36e;filter:blur(1.5px)}
 svg[data-fig] .fx-spark-star{fill:#fffbe6;stroke:#ffc21a;stroke-width:.35}
 svg[data-fig] .fx-streak{fill:none;stroke:#ffcf33;stroke-width:.7;stroke-linecap:round}
+svg[data-fig] .fx-tap{cursor:pointer}
+svg[data-fig] .fx-burst{transition:transform 1.4s cubic-bezier(.3,0,.2,1),filter 1.4s}
+svg[data-fig] .fx-boost>.fx-burst{transform:scale(1.9);filter:brightness(1.15) drop-shadow(0 0 3px #ffb347);transition:transform .28s cubic-bezier(.2,1.6,.4,1),filter .28s}
+svg[data-fig] .fx-spark.fx-boost>.fx-burst{transform:scale(2.4);filter:brightness(1.2) drop-shadow(0 0 4px #ffe36e)}
+@media (prefers-reduced-motion:reduce){.fx-burst{transition:none}}
 svg[data-fig] .fx-drop{fill:#1d68d6}
 svg[data-fig] .fx-arc-glow{fill:#bfe6ff;filter:blur(2.5px)}
 svg[data-fig] .fx-arc{fill:#ffffff;stroke:#7cc8ff;stroke-width:.4}

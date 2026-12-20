@@ -216,7 +216,7 @@ function IndustriesAndRelated({ s }: { s: Service }) {
             const ind = getIndustry(slug)!;
             return (
               <li key={slug} data-chip="">
-                <TLink to={`/industries/${slug}`} className="rounded-full">
+                <TLink to={`/industries/${slug}`} className="rounded-none">
                   <Chip className="px-4 py-2 text-[14px] transition-colors hover:border-royal hover:text-royal">{ind.title}</Chip>
                 </TLink>
               </li>

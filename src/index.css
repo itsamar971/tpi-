@@ -28,7 +28,7 @@
     --c-ink: 17 17 19;
     --c-muted: 94 94 99;
 
-    --radius: 14px;
+    --radius: 0px;
     --section-pad: 72px;
     --header-h: 72px;
   }
@@ -283,4 +283,11 @@
     size: A4;
     margin: 14mm;
   }
+}
+
+/* Figures off screen: freeze their CSS loops too (SMIL is paused in IsoArt). */
+svg[data-paused] *,
+svg[data-paused] *::before,
+svg[data-paused] *::after {
+  animation-play-state: paused !important;
 }

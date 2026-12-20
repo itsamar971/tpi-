@@ -96,9 +96,19 @@ export function Header() {
       raf = 0;
       const h = headerRef.current;
       if (!h) return;
+      // Read the rects of the few dark sections instead of hit-testing through every element
+      // (the big figures have thousands of paths) on each scroll frame.
       const y = h.getBoundingClientRect().height / 2;
-      const under = document.elementsFromPoint(32, y).find((el) => !h.contains(el));
-      setOverDark(Boolean(under?.closest('.on-dark')));
+      let dark = false;
+      for (const el of document.querySelectorAll('.on-dark')) {
+        if (h.contains(el)) continue;
+        const r = el.getBoundingClientRect();
+        if (r.top <= y && r.bottom > y && r.left <= 32 && r.right > 32) {
+          dark = true;
+          break;
+        }
+      }
+      setOverDark(dark);
     };
     const queue = () => { if (!raf) raf = requestAnimationFrame(probe); };
     probe();
@@ -219,8 +229,8 @@ function MegaPanel({ id, k, open }: { id: string; k: MegaKey; open: boolean }) {
           <ul className={cn('grid gap-2', k === 'services' ? 'grid-cols-2 lg:grid-cols-4' : 'grid-cols-2 lg:grid-cols-3')}>
             {data.items.map((it) => (
               <li key={it.to} data-mi="">
-                <TLink to={it.to} className="group flex items-start gap-3 rounded-[10px] p-3 transition-colors hover:bg-steel-100 focus-visible:bg-steel-100">
-                  <span className="grid h-14 w-14 shrink-0 place-items-center rounded-[10px] border border-ink/10 bg-[#f7f7f5] p-2">
+                <TLink to={it.to} className="group flex items-start gap-3 rounded-none p-3 transition-colors hover:bg-steel-100 focus-visible:bg-steel-100">
+                  <span className="grid h-14 w-14 shrink-0 place-items-center rounded-none border border-ink/10 bg-[#f7f7f5] p-2">
                     <Iso name={it.iso} compact className="h-full w-full" />
                   </span>
                   <span>
@@ -340,9 +350,9 @@ function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => void })
                           <TLink
                             to={s.to}
                             aria-current={pathname === s.to ? 'page' : undefined}
-                            className="flex min-h-12 items-center gap-3 rounded-[10px] px-2 py-2 transition-colors hover:bg-steel-100 focus-visible:bg-steel-100 aria-[current=page]:bg-steel-100"
+                            className="flex min-h-12 items-center gap-3 rounded-none px-2 py-2 transition-colors hover:bg-steel-100 focus-visible:bg-steel-100 aria-[current=page]:bg-steel-100"
                           >
-                            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[8px] border border-ink/10 bg-[#f7f7f5] p-1.5">
+                            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-none border border-ink/10 bg-[#f7f7f5] p-1.5">
                               <Iso name={s.iso} compact className="h-full w-full" />
                             </span>
                             <span className="text-[15px] leading-snug text-ink/80">{s.title}</span>
