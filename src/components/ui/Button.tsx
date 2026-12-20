@@ -4,7 +4,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@/lib/utils';
 
 export const buttonVariants = cva(
-  'group inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[10px] font-display font-bold uppercase tracking-[0.08em] transition-[background-color,color,border-color,transform,box-shadow] duration-300 ease-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:translate-y-px',
+  'group inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-none font-display font-semibold transition-[background-color,color,border-color,transform] duration-200 ease-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98]',
   {
     variants: {
       variant: {
@@ -14,8 +14,8 @@ export const buttonVariants = cva(
         'outline-dark': 'border border-navy-900/25 text-navy-900 hover:border-navy-900 hover:bg-navy-900 hover:text-white focus-visible:ring-royal',
       },
       size: {
-        md: 'h-11 px-5 text-[12px]',
-        lg: 'h-[52px] px-7 text-[13px]',
+        md: 'h-11 px-5 text-[14px]',
+        lg: 'h-12 px-6 text-[15px]',
       },
     },
     defaultVariants: { variant: 'gold', size: 'md' },
@@ -34,7 +34,7 @@ Button.displayName = 'Button';
 
 export function Arrow({ className = '' }: { className?: string }) {
   return (
-    <svg viewBox="0 0 16 16" className={cn('h-4 w-4 transition-transform duration-300 ease-brand group-hover:translate-x-1', className)} aria-hidden="true">
+    <svg viewBox="0 0 16 16" className={cn('h-4 w-4', className)} aria-hidden="true">
       <path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );

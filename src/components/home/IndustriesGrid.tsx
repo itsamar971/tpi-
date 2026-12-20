@@ -23,7 +23,7 @@ export function IndustriesGrid({ variant = 'light', divider = 'angle-r', from = 
         scrollTrigger: { trigger: ref.current!.querySelector('ul'), start: 'top 82%', once: true },
       },
     );
-    gsap.from(ref.current!.querySelectorAll('[data-ind] svg'), { opacity: 0, scale: 0.85, duration: 0.8, stagger: 0.12, delay: 0.4, scrollTrigger: { trigger: ref.current!.querySelector('ul'), start: 'top 82%', once: true } });
+    gsap.from(ref.current!.querySelectorAll('[data-ind] .iso'), { opacity: 0, scale: 0.85, duration: 0.8, stagger: 0.12, delay: 0.4, scrollTrigger: { trigger: ref.current!.querySelector('ul'), start: 'top 82%', once: true } });
   });
 
   return (
@@ -40,13 +40,14 @@ export function IndustriesGrid({ variant = 'light', divider = 'angle-r', from = 
         <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {INDUSTRIES.map((ind) => (
             <li key={ind.slug} data-ind="">
-              <TLink to={`/industries#${ind.slug}`} className="group relative flex h-full items-center gap-5 overflow-hidden rounded-brand border border-ink/10 bg-white p-5 text-ink transition-colors hover:border-ink/30">
+              <TLink to={`/industries/${ind.slug}`} className="group relative flex h-full items-center gap-5 overflow-hidden rounded-brand border border-ink/10 bg-white p-5 text-ink transition-colors hover:border-ink/30">
                                 <span className="relative h-24 w-28 shrink-0 transition-transform duration-500 ease-brand group-hover:-translate-y-1 group-hover:scale-105">
                   <Iso name={ind.iso} compact className="h-full w-full" />
                 </span>
                 <span className="relative">
-                  <span className="block font-display text-[16px] font-bold leading-snug">{ind.title}</span>
-                  <span className="mt-2 inline-flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.14em] text-muted group-hover:text-gold">
+                  <span className="block font-display text-[16px] font-semibold leading-snug">{ind.title}</span>
+                  <span className="mt-1 block text-[13px] leading-snug text-muted">{ind.short}</span>
+                  <span className="mt-2 inline-flex items-center gap-2 text-[12px] font-semibold text-muted group-hover:text-gold">
                     Explore <Arrow className="h-3.5 w-3.5" />
                   </span>
                 </span>

@@ -1,13 +1,18 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { BRAND, OFFICES, SERVICES, type Office } from '@/data/site';
+import { CONTACT_FACTS, ENQUIRY_INCLUDES, NEXT_STEPS } from '@/data/content';
 import { PageHero } from '@/components/layout/PageHero';
+import { TLink } from '@/components/layout/PageTransition';
 import { Section, SectionHeader } from '@/components/layout/Section';
 import { Arrow, Button } from '@/components/ui/Button';
 import { IsoBadge } from '@/components/ui/Brand';
+import { Iso } from '@/components/iso';
+import { dispatchTruck } from '@/components/iso/IsoArt';
 import { useToast } from '@/components/ui/Toast';
 import { fadeOnly, gsap, useGsap } from '@/lib/gsap';
 import { cn } from '@/lib/utils';
+import { emailConfigured, sendEnquiry } from '@/lib/email';
 
 type Fields = { name: string; company: string; email: string; phone: string; service: string; location: string; message: string };
 const EMPTY: Fields = { name: '', company: '', email: '', phone: '', service: '', location: '', message: '' };
@@ -25,7 +30,7 @@ function validate(f: Fields) {
 function Field({ id, label, error, required, children, className }: { id: string; label: string; error?: string; required?: boolean; children: React.ReactNode; className?: string }) {
   return (
     <div className={className}>
-      <label htmlFor={id} className="mb-2 block text-[13.5px] font-semibold text-navy-900">
+      <label htmlFor={id} className="mb-2 block text-[14px] font-semibold text-navy-900">
         {label}
         {required && (
           <span className="text-[#B3261E]" aria-hidden="true">
@@ -36,7 +41,7 @@ function Field({ id, label, error, required, children, className }: { id: string
       </label>
       {children}
       {error && (
-        <p id={`${id}-err`} className="mt-1.5 text-[13px] font-medium text-[#B3261E]">
+        <p id={`${id}-err`} className="mt-2 text-[13px] font-medium text-[#B3261E]">
           {error}
         </p>
       )}
@@ -67,8 +72,14 @@ function ContactForm() {
     'aria-describedby': errors[k] ? `f-${k}-err` : undefined,
   });
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
+    if (sending) return;
+    // Honeypot: people never see this field, bots fill it. Pretend success and send nothing.
+    if ((formRef.current?.elements.namedItem('website') as HTMLInputElement | null)?.value) {
+      setF(EMPTY);
+      return;
+    }
     const errs = validate(f);
     setErrors(errs);
     const first = Object.keys(errs)[0];
@@ -76,13 +87,38 @@ function ContactForm() {
       formRef.current?.querySelector<HTMLElement>(`#f-${first}`)?.focus();
       return;
     }
-    // Static demo: no backend. Simulate a short send, then confirm.
     setSending(true);
-    window.setTimeout(() => {
-      setSending(false);
+    if (!emailConfigured) {
+      // Demo mode until the EmailJS keys are set: nothing leaves the browser.
+      window.setTimeout(() => {
+        setSending(false);
+        setF(EMPTY);
+        dispatchTruck();
+        toast({ title: 'Request received', text: `This is a demo form, so nothing was sent. In production we'd reply from vinspeq@gmail.com.` });
+      }, 700);
+      return;
+    }
+    try {
+      await sendEnquiry({
+        name: f.name.trim(),
+        company: f.company.trim() || '-',
+        email: f.email.trim(),
+        phone: f.phone.trim() || '-',
+        service: SERVICES.find((s) => s.slug === f.service)?.title ?? f.service,
+        location: f.location.trim() || '-',
+        message: f.message.trim(),
+        page: window.location.href,
+        sent_at: new Date().toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }),
+      });
       setF(EMPTY);
-      toast({ title: 'Request received — thank you!', text: `This is a demo form, so nothing was sent. In production we'd reply from ${BRAND.email}.` });
-    }, 700);
+      dispatchTruck();
+      toast({ title: 'Request sent', text: `Thank you. We'll reply to ${f.email.trim()} from vinspeq@gmail.com.` });
+    } catch {
+      // Keep what they typed so nothing is lost; give them a direct route.
+      toast({ title: 'Your request was not sent', text: `Please try again in a moment, or email us at ${BRAND.email}.` });
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -117,12 +153,20 @@ function ContactForm() {
       <Field id="f-location" label="Inspection location" error={errors.location}>
         <input {...a('location')} className="field" placeholder="City, country / vendor works" />
       </Field>
+      <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+        <label htmlFor="f-website">Leave this field empty</label>
+        <input id="f-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
+      </div>
       <Field id="f-message" label="Message" required error={errors.message} className="sm:col-span-2">
         <textarea {...a('message')} rows={5} className="field resize-y" placeholder="Equipment, quantity, applicable codes, expected inspection date…" required />
       </Field>
       <div className="flex flex-wrap items-center justify-between gap-4 sm:col-span-2">
         <p className="text-[13px] text-muted">
-          <span className="text-[#B3261E]">*</span> Required fields. Demo form: no data is sent.
+          <span className="text-[#B3261E]">*</span> Required fields.{!emailConfigured && ' Demo form: no data is sent.'}
+          <span className="mt-1 block">
+            We use these details only to answer your enquiry. See our{' '}
+            <TLink to="/privacy" className="text-ink underline decoration-ink/30 underline-offset-2 hover:decoration-ink">privacy notice</TLink>.
+          </span>
         </p>
         <Button type="submit" variant="navy" size="lg" disabled={sending}>
           {sending ? 'Sending…' : 'Send request'} <Arrow className="text-gold" />
@@ -191,26 +235,30 @@ function FormSection() {
         <aside className="space-y-4" aria-label="Contact details">
           <div data-aside="" className="relative overflow-hidden rounded-brand bg-navy-900 p-7 text-white">
             <div className="bp-grid" aria-hidden="true" />
-            <p className="eyebrow relative !text-gold">Direct contact</p>
+            <p className="eyebrow relative">Direct contact</p>
             <dl className="relative mt-5 space-y-4 text-[15px]">
               <div>
-                <dt className="text-[12px] uppercase tracking-[0.14em] text-white/55">Email</dt>
+                <dt className="text-[12px] text-white/55">Email</dt>
                 <dd>
                   <a href={`mailto:${BRAND.email}`} className="font-semibold hover:text-gold">
                     {BRAND.email}
                   </a>
                 </dd>
               </div>
-              <div>
-                <dt className="text-[12px] uppercase tracking-[0.14em] text-white/55">Phone</dt>
-                <dd className="font-semibold">{BRAND.phoneHref ? <a href={BRAND.phoneHref}>{BRAND.phone}</a> : BRAND.phone}</dd>
-              </div>
+              {BRAND.phoneHref && (
+                <div>
+                  <dt className="text-[13px] text-white/55">Phone</dt>
+                  <dd className="font-semibold">
+                    <a href={BRAND.phoneHref}>{BRAND.phone}</a>
+                  </dd>
+                </div>
+              )}
             </dl>
           </div>
           {OFFICES.map((o) => (
             <address key={o.id} data-aside="" className="rounded-brand bg-steel-100 p-6 not-italic">
-              <p className="font-display text-[11px] font-bold uppercase tracking-[0.2em] text-royal">{o.country}</p>
-              <p className="mt-1 font-display text-lg font-extrabold text-navy-900">{o.city}</p>
+              <p className="font-display text-[13px] font-semibold text-royal">{o.country}</p>
+              <p className="mt-1 font-display text-lg font-semibold text-navy-900">{o.city}</p>
               <p className="mt-2 text-[14px] leading-relaxed text-muted">
                 {o.lines.map((l) => (
                   <span key={l} className="block">
@@ -220,6 +268,9 @@ function FormSection() {
               </p>
             </address>
           ))}
+          <div data-aside="" className="py-4">
+            <Iso name="truck" className="h-auto w-full" />
+          </div>
           <div data-aside="">
             <IsoBadge tone="light" />
           </div>
@@ -237,7 +288,7 @@ function Offices() {
     gsap.fromTo(cards, { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1, stagger: 0.15, ease: 'power4.inOut', scrollTrigger: { trigger: cards[0], start: 'top 85%', once: true } });
   });
   return (
-    <Section ref={ref} variant="steel" divider="angle" from="light" aria-labelledby="offices-title">
+    <Section ref={ref} variant="light" divider="rule" aria-labelledby="offices-title">
       <div className="shell">
         <SectionHeader id="offices-title" eyebrow="Our offices" title="Find us" />
         <div className="mt-10 grid gap-6 md:grid-cols-2">
@@ -246,14 +297,14 @@ function Offices() {
               <MapFrame office={o} />
               <div className="flex flex-wrap items-end justify-between gap-3 px-2 pb-1 pt-5">
                 <div>
-                  <h3 className="font-display text-lg font-extrabold text-navy-900">{o.label}</h3>
+                  <h3 className="font-display text-lg font-semibold text-navy-900">{o.label}</h3>
                   <p className="mt-1 text-[14px] text-muted">{o.lines.join(', ')}</p>
                 </div>
                 <a
                   href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.mapQuery)}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group inline-flex items-center gap-2 font-display text-[11.5px] font-bold uppercase tracking-[0.14em] text-royal"
+                  className="group inline-flex items-center gap-2 font-display text-[13px] font-semibold text-royal"
                 >
                   Directions <Arrow />
                   <span className="sr-only">(opens in a new tab)</span>
@@ -261,6 +312,42 @@ function Offices() {
               </div>
             </article>
           ))}
+        </div>
+      </div>
+    </Section>
+  );
+}
+
+/** What to put in an enquiry, and what happens after it is sent. */
+function NextSteps() {
+  return (
+    <Section variant="steel" divider="rule" aria-labelledby="next-title">
+      <div className="shell grid gap-14 lg:grid-cols-2">
+        <div>
+          <SectionHeader id="next-title" eyebrow="Your enquiry" title="What to include" intro="The more of this we have, the more exact the quotation." />
+          <ul className="mt-8 divide-y divide-ink/10 border-y border-ink/10">
+            {ENQUIRY_INCLUDES.map((e) => (
+              <li key={e} className="flex items-start gap-4 py-4 text-[16px] text-ink">
+                <span className="mt-2.5 h-1.5 w-1.5 shrink-0 bg-ink" aria-hidden="true" />
+                {e}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <h2 className="font-display text-h3 font-semibold text-navy-900 lg:mt-[52px]">What happens next</h2>
+          {CONTACT_FACTS.replyTime && <p className="mt-3 text-[16px] text-muted">We reply within {CONTACT_FACTS.replyTime}.</p>}
+          <ol className="mt-8 space-y-6">
+            {NEXT_STEPS.map((n, i) => (
+              <li key={n.title} className="flex gap-5 border-t border-ink/15 pt-5">
+                <span className="font-mono text-[13px] text-muted">{String(i + 1).padStart(2, '0')}</span>
+                <div>
+                  <h3 className="font-display text-[17px] font-semibold text-navy-900">{n.title}</h3>
+                  <p className="mt-1 text-[15px] leading-relaxed text-muted">{n.text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
         </div>
       </div>
     </Section>
@@ -275,9 +362,10 @@ export default function Contact() {
         title="Request an inspection"
         intro="Tell us the vendor, the location and the scope. Our coordinators in Hyderabad and Melbourne will confirm availability."
         iso="truck"
-        crumbs={[{ label: 'Home', to: '/' }, { label: 'Contact Us' }]}
+        crumbs={[{ label: 'Home', to: '/' }, { label: 'Contact us' }]}
       />
       <FormSection />
+      <NextSteps />
       <Offices />
     </>
   );

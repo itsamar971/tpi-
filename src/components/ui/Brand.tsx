@@ -1,33 +1,38 @@
 import { BRAND } from '@/data/site';
 import { cn } from '@/lib/utils';
 
-/** Gear + check mark. Placeholder for /public/logo.png. */
-export function LogoMark({ className = '' }: { className?: string }) {
-  const teeth = Array.from({ length: 10 }, (_, i) => i * 36);
+/** The gear-and-check mark on its own. tone="light" is the white variant for dark backgrounds. */
+export function LogoMark({ className = '', tone = 'dark' }: { className?: string; tone?: 'light' | 'dark' }) {
   return (
-    <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
-      <g transform="translate(20 20)">
-        {teeth.map((a) => (
-          <rect key={a} x="-3" y="-19" width="6" height="7" rx="1.2" fill="currentColor" transform={`rotate(${a})`} />
-        ))}
-        <circle r="14" fill="currentColor" />
-        <circle r="11" fill="#FFFFFF" />
-        <path d="M-5.5,0.5 L-1.5,4.5 L6,-4" fill="none" stroke="#1E4FA8" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-      </g>
-    </svg>
+    <img
+      src={tone === 'light' ? '/brand/vinspeq-mark-white.svg' : '/brand/vinspeq-mark.svg'}
+      alt=""
+      aria-hidden="true"
+      className={cn('block h-full w-auto', className)}
+      width={245}
+      height={201}
+      decoding="async"
+    />
   );
 }
 
-/** Wordmark: "VINSPEQ" with a blue Q. Uses /logo.png when BRAND.logoSrc is set. */
+/**
+ * Brand logo: the mark with a bold VINSPEQ wordmark.
+ * tone="light" is for dark backgrounds (white), tone="dark" for light ones (brand navy).
+ */
 export function Logo({ className = '', tone = 'light' }: { className?: string; tone?: 'light' | 'dark' }) {
-  if (BRAND.logoSrc) {
-    return <img src={BRAND.logoSrc} alt="VINSPEQ" className={cn('h-9 w-auto', className)} width={160} height={36} />;
-  }
+  if (BRAND.logoSrc) return <img src={BRAND.logoSrc} alt="VINSPEQ" className={cn('block h-12 w-auto', className)} />;
   return (
-    <span className={cn('inline-flex items-center gap-2.5', className)}>
-      <LogoMark className={cn('h-9 w-9 shrink-0', tone === 'light' ? 'text-white' : 'text-ink')} />
-      <span className={cn('font-display text-[22px] font-extrabold leading-none tracking-[0.06em]', tone === 'light' ? 'text-white' : 'text-navy-900')}>
-        VINSPE<span className={tone === 'light' ? 'text-[#8fa9e6]' : 'text-[#1E4FA8]'}>Q</span>
+    <span className={cn('inline-flex h-12 items-center gap-2.5', className)} role="img" aria-label="VINSPEQ">
+      <LogoMark tone={tone} />
+      <span
+        aria-hidden="true"
+        className={cn(
+          'font-display text-[26px] font-extrabold leading-none tracking-[-0.01em] transition-colors duration-200',
+          tone === 'light' ? 'text-white' : 'text-[#0E2541]',
+        )}
+      >
+        VINSPEQ
       </span>
     </span>
   );
@@ -38,7 +43,7 @@ export function IsoBadge({ className = '', tone = 'dark' }: { className?: string
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-2.5 rounded-full border py-1.5 pl-1.5 pr-4 font-display text-[11px] font-bold uppercase tracking-[0.14em]',
+        'inline-flex items-center gap-2.5 rounded-full border py-1.5 pl-1.5 pr-4 font-display text-[13px] font-semibold',
         tone === 'dark' ? 'border-white/20 bg-white/5 text-white' : 'border-ink/15 bg-white text-ink',
         className,
       )}
@@ -57,7 +62,7 @@ export function Chip({ children, tone = 'light', className = '' }: { children: R
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12.5px] font-medium',
+        'inline-flex items-center gap-2 rounded-full px-3 py-1 text-[13px] font-medium',
         tone === 'dark' ? 'border border-white/15 bg-white/5 text-white/85' : 'border border-navy-900/10 bg-white text-navy-900',
         className,
       )}

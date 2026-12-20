@@ -99,15 +99,18 @@ export function SectionHeader({
     }
     const split = SplitText.create(h2, { type: 'lines', mask: 'lines', linesClass: 'pb-[0.06em]' });
     const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 82%', once: true } });
-    tl.from(el.querySelector('.eyebrow'), { opacity: 0, x: -16, duration: 0.5 })
-      .from(split.lines, { yPercent: 105, duration: 0.85, stagger: 0.08, ease: 'power4.out' }, '-=0.25')
-      .from(rest, { opacity: 0, y: 18, duration: 0.7, stagger: 0.08 }, '-=0.55');
+    tl.from(el.querySelector('.eyebrow'), { opacity: 0, x: -16, duration: 0.5 }).from(
+      split.lines,
+      { yPercent: 105, duration: 0.85, stagger: 0.08, ease: 'power4.out' },
+      '-=0.25',
+    );
+    if (rest.length) tl.from(rest, { opacity: 0, y: 18, duration: 0.7, stagger: 0.08 }, '-=0.55');
     return () => split.revert();
   });
   return (
     <div ref={ref} className={cn('max-w-3xl', align === 'center' && 'mx-auto text-center', className)}>
       <p className="eyebrow">{eyebrow}</p>
-      <h2 id={id} className="mt-4 text-h2 uppercase">
+      <h2 id={id} className="mt-4 text-h2">
         {title}
       </h2>
       {intro && (

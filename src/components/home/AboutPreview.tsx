@@ -48,15 +48,16 @@ export function AboutPreview() {
 
     gsap.from(root.querySelector('[data-art]'), { opacity: 0, scale: 0.92, duration: 1, scrollTrigger: { trigger: root, start: 'top 75%', once: true } });
 
-    gsap
-      .timeline({
-        scrollTrigger: desktop
-          ? { trigger: root.querySelector('[data-pin]'), start: 'center center', end: '+=90%', pin: true, scrub: 0.6 }
-          : { trigger: root.querySelector('[data-art]'), start: 'top 85%', end: 'bottom 40%', scrub: 0.6 },
-      })
-      .fromTo(slide, { x: OPEN * C, y: OPEN * S }, { x: 0, y: 0, ease: 'none', duration: 1 })
-      .from(dim, { drawSVG: '50% 50%', ease: 'none', duration: 0.6 }, 0.4)
-      .from(root.querySelector('[data-readout]'), { opacity: 0, y: 10, duration: 0.3 }, 0.7);
+    const scrub = gsap.timeline({
+      scrollTrigger: desktop
+        ? { trigger: root.querySelector('[data-pin]'), start: 'center center', end: '+=90%', pin: true, scrub: 0.6 }
+        : { trigger: root.querySelector('[data-art]'), start: 'top 85%', end: 'bottom 40%', scrub: 0.6 },
+    });
+    // The earlier hand-drawn flange had a caliper and dimension line to scrub; the anatomy figure moves on its own.
+    if (slide) scrub.fromTo(slide, { x: OPEN * C, y: OPEN * S }, { x: 0, y: 0, ease: 'none', duration: 1 });
+    if (dim.length) scrub.from(dim, { drawSVG: '50% 50%', ease: 'none', duration: 0.6 }, 0.4);
+    const readout = root.querySelector('[data-readout]');
+    if (readout) scrub.from(readout, { opacity: 0, y: 10, duration: 0.3 }, 0.7);
   });
 
   return (
@@ -64,10 +65,10 @@ export function AboutPreview() {
       <div data-pin="" className="shell grid items-center gap-14 lg:grid-cols-2">
         <div>
           <SectionHeader id="about-preview-title" eyebrow="About VINSPEQ" title="Your independent eyes at the vendor’s works" intro={ABOUT.intro} />
-          <div data-stats="" className="mt-10 grid grid-cols-2 gap-x-6 gap-y-8 border-t border-steel-300 pt-8">
+          <div data-stats="" className="mt-10 grid grid-cols-3 gap-x-6 gap-y-8 border-t border-steel-300 pt-8">
             {STATS.map((s) => (
               <div key={s.label} data-stat="">
-                <p className="font-display text-[clamp(2.25rem,4vw,3.25rem)] font-extrabold leading-none text-navy-900">
+                <p className="font-display text-[clamp(2.25rem,4vw,3.25rem)] font-semibold leading-none text-navy-900">
                   <span data-count={s.value} className="tnum">
                     {s.value}
                   </span>
@@ -77,7 +78,6 @@ export function AboutPreview() {
               </div>
             ))}
           </div>
-          <p className="mt-4 text-[12px] text-muted">Figures shown are placeholders pending confirmation.</p>
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <Button asChild variant="navy" size="lg">
               <TLink to="/about">
@@ -89,15 +89,12 @@ export function AboutPreview() {
         </div>
 
         <div data-art="" className="relative">
-          <div className="absolute inset-0 -z-10 rounded-[28px] bg-steel-100" aria-hidden="true">
-            <div className="bp-grid bp-grid--light rounded-[28px]" />
-          </div>
           <div className="px-4 py-10 sm:px-10">
             <IsoFlange className="h-auto w-full" />
           </div>
-          <div data-readout="" className="absolute bottom-5 right-5 rounded-[10px] bg-navy-900 px-4 py-2.5 text-white shadow-soft">
-            <p className="font-display text-[10px] font-bold uppercase tracking-[0.2em] text-gold">Dimensional check</p>
-            <p className="mt-0.5 font-display text-[15px] font-bold tnum">OD within tolerance ✓</p>
+          <div data-readout="" className="absolute bottom-5 right-5 rounded-[10px] bg-navy-900 px-4 py-3 text-white shadow-soft">
+            <p className="font-display text-[12px] font-semibold text-gold">Dimensional check</p>
+            <p className="mt-0.5 flex items-center gap-2 font-display text-[15px] font-semibold tnum">OD within tolerance <svg viewBox="0 0 16 16" className="h-4 w-4 text-gold-soft" aria-label="passed"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="square" /></svg></p>
           </div>
         </div>
       </div>

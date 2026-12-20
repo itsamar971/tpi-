@@ -6,6 +6,46 @@ import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin';
 
 // Registered once, here. Everything else imports from this module.
 gsap.registerPlugin(ScrollTrigger, SplitText, DrawSVGPlugin);
+
+// While the first-visit loading screen (index.html) is up, hold every GSAP animation at its
+// start, so the home intro plays as the screen lifts instead of finishing unseen behind it.
+if (typeof document !== 'undefined') {
+  const loader = document.getElementById('vq-loader');
+  if (loader && !loader.classList.contains('vq-l-out')) {
+    gsap.globalTimeline.pause();
+    document.addEventListener('vq-loader-done', () => setTimeout(() => gsap.globalTimeline.resume(), 200), { once: true });
+  }
+}
+
+/*
+ * `once: true` makes a trigger kill itself synchronously from inside a refresh. When a new
+ * trigger is created while the page is already scrolled (lazy sections, a fast scroll), that
+ * shortens ScrollTrigger's list while another trigger is walking it, it throws
+ * "Cannot read properties of undefined (reading 'end')" and the refresh is left half done, so
+ * later sections never animate in. Same behaviour, but the kill waits for the next frame.
+ */
+type CreateFn = (vars: ScrollTrigger.Vars, animation?: gsap.core.Animation) => ScrollTrigger;
+const createTrigger = (ScrollTrigger.create as unknown as CreateFn).bind(ScrollTrigger);
+(ScrollTrigger as unknown as { create: CreateFn }).create = (vars, animation) => {
+  if (!vars?.once) return createTrigger(vars, animation);
+  const { once: _once, onEnter, onLeave, ...rest } = vars;
+  const done = (self: ScrollTrigger) => requestAnimationFrame(() => self.kill(false, true));
+  return createTrigger(
+    {
+      ...rest,
+      toggleActions: 'play play none none',
+      onEnter: (self) => {
+        onEnter?.(self);
+        done(self);
+      },
+      onLeave: (self) => {
+        onLeave?.(self);
+        done(self);
+      },
+    },
+    animation,
+  );
+};
 gsap.defaults({ ease: 'power3.out', duration: 0.8 });
 
 export { gsap, ScrollTrigger, SplitText, DrawSVGPlugin };
@@ -81,12 +121,26 @@ export function useGsap(
     const el = ref.current;
     if (!el) return;
     let mm: gsap.MatchMedia | null = null;
+    // When several deferred sections start in one go (a fast scroll or a jump), a `once`
+    // trigger can remove itself in the middle of another trigger's refresh and ScrollTrigger
+    // throws. Finish whatever was built so far, so no half-built `from` tween leaves the
+    // section hidden: it then shows in its final state, without the entrance.
     const run = () => {
       mm = gsap.matchMedia(el);
       mm.add(MQ, (ctx) => {
         const c = ctx.conditions as MotionConditions;
         const q = (sel: string) => gsap.utils.toArray<Element>(sel, el);
-        return setup(c, q);
+        try {
+          return setup(c, q);
+        } catch (err) {
+          console.warn('[useGsap] setup failed, showing the section without its entrance', err);
+          ctx.getTweens().forEach((t: gsap.core.Tween) => {
+            t.scrollTrigger?.kill();
+            t.progress(1).kill();
+          });
+          // A tween whose trigger threw may never reach the context: clear what it set.
+          gsap.set([el, ...el.querySelectorAll('*')], { clearProps: 'opacity,visibility,transform,clipPath' });
+        }
       });
     };
     let cancel: (() => void) | undefined;

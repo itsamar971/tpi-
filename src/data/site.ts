@@ -26,7 +26,7 @@ export const BRAND = {
   domain: 'vinspeq.com',
   url: 'https://vinspeq.com',
   tagline: ['VERIFY', 'INSPECT', 'ASSURE'] as const,
-  subTagline: 'Global Industrial Inspection & Quality Assurance',
+  subTagline: 'Global industrial inspection & quality assurance',
   iso: 'ISO 9001:2015 Certified Company',
   pitch:
     'Independent third-party inspection, expediting and QA/QC for manufacturers and EPC projects — delivered from Hyderabad and Melbourne.',
@@ -42,12 +42,20 @@ export const BRAND = {
   ],
 };
 
+/** Home is reached from the logo. About opens a small menu of the company pages. */
 export const NAV = [
-  { label: 'Home', to: '/' },
-  { label: 'About Us', to: '/about' },
   { label: 'Services', to: '/services', mega: 'services' as const },
   { label: 'Industries', to: '/industries', mega: 'industries' as const },
-  { label: 'Contact Us', to: '/contact' },
+  { label: 'How we work', to: '/how-we-work' },
+  { label: 'About', to: '/about', mega: 'about' as const },
+  { label: 'Contact', to: '/contact' },
+];
+
+/** The three company pages under About. */
+export const ABOUT_PAGES: { to: string; title: string; text: string; iso: IsoKey }[] = [
+  { to: '/about', title: 'Company', text: 'Who we are, our mission and how we stay independent', iso: 'inspector' },
+  { to: '/about/quality', title: 'Accreditations & quality', text: 'ISO 9001:2015, quality policy and the codes we work to', iso: 'clipboard' },
+  { to: '/about/locations', title: 'Locations', text: 'Hyderabad and Melbourne, and the regions we cover', iso: 'globe' },
 ];
 
 /* ───────────────────────── Services ───────────────────────── */
@@ -287,6 +295,25 @@ export const SERVICES: Service[] = [
 
 export const getService = (slug: string) => SERVICES.find((s) => s.slug === slug);
 
+/** Services grouped the way buyers look for them. Every slug appears once. */
+export const SERVICE_FAMILIES: { title: string; text: string; slugs: string[] }[] = [
+  {
+    title: 'Inspection & testing',
+    text: 'Independent checks at the vendor’s works, from stage inspection to the final release before dispatch.',
+    slugs: ['third-party-inspection', 'fat', 'ndt', 'pre-shipment'],
+  },
+  {
+    title: 'Supply chain',
+    text: 'Choose the right vendors, keep them on schedule and see every order in one view.',
+    slugs: ['vendor-inspection', 'expediting', 'vendor-assessment'],
+  },
+  {
+    title: 'Quality resourcing',
+    text: 'Qualified QA/QC people placed in your team, at the vendor or on your project site.',
+    slugs: ['qa-qc'],
+  },
+];
+
 /* ───────────────────────── Industries ───────────────────────── */
 
 export type Industry = {
@@ -296,6 +323,8 @@ export type Industry = {
   short: string; // menu one-liner
   text: string; // two lines
   services: string[]; // service slugs
+  equipment: string[]; // what we typically inspect in this sector
+  codes: string[]; // codes and standards common in this sector (TODO: confirm against inspector qualifications)
 };
 
 export const INDUSTRIES: Industry[] = [
@@ -306,6 +335,8 @@ export const INDUSTRIES: Industry[] = [
     iso: 'refinery',
     text: 'Static and rotating equipment, piping and valves for upstream, refining and petrochemical projects — inspected to code and to your ITP.',
     services: ['third-party-inspection', 'ndt', 'expediting', 'vendor-inspection'],
+    equipment: ['Pressure vessels, columns and separators', 'Shell-and-tube and air-cooled heat exchangers', 'Valves, actuators and piping spools', 'Pumps, compressors and rotating packages', 'Storage tank plates and structural steel'],
+    codes: ['ASME Sec. VIII', 'ASME B31.3', 'API 598 / API 6D', 'API 650', 'ASME Sec. IX'],
   },
   {
     slug: 'pharmaceuticals',
@@ -314,6 +345,8 @@ export const INDUSTRIES: Industry[] = [
     iso: 'pharma',
     text: 'Process skids, vessels and clean-utility systems where surface finish, documentation and FAT evidence matter as much as fit-up.',
     services: ['fat', 'vendor-assessment', 'qa-qc', 'pre-shipment'],
+    equipment: ['Process vessels and reactors', 'Process skids and clean-utility systems', 'Purified water and WFI distribution', 'Filling and packaging lines', 'Documentation packages and turnover dossiers'],
+    codes: ['ASME BPE', 'cGMP documentation practice', 'ISPE baseline guides', 'ASME Sec. VIII'],
   },
   {
     slug: 'power-utilities',
@@ -322,6 +355,8 @@ export const INDUSTRIES: Industry[] = [
     iso: 'power',
     text: 'Transformers, switchgear, pressure parts and balance-of-plant equipment — routine-test witnessing through to dispatch.',
     services: ['third-party-inspection', 'fat', 'expediting', 'ndt'],
+    equipment: ['Power and distribution transformers', 'Switchgear and control panels', 'Boiler pressure parts and piping', 'Cables, busducts and balance-of-plant items', 'Steel structures and towers'],
+    codes: ['IEC 60076', 'IEC 62271', 'IBR (Indian Boiler Regulations)', 'ASME Sec. I', 'AS/NZS standards'],
   },
   {
     slug: 'transportation',
@@ -330,6 +365,8 @@ export const INDUSTRIES: Industry[] = [
     iso: 'transport',
     text: 'Rolling-stock components, structural fabrications and castings, verified for dimensional accuracy, weld quality and traceability.',
     services: ['vendor-inspection', 'ndt', 'pre-shipment', 'expediting'],
+    equipment: ['Bogie frames and welded structures', 'Castings and forgings', 'Machined components and assemblies', 'Interior and exterior fabrications', 'Fasteners and bought-out items'],
+    codes: ['EN 15085', 'ISO 3834', 'EN ISO 5817', 'Client drawings and ITPs'],
   },
   {
     slug: 'food-beverage',
@@ -338,6 +375,8 @@ export const INDUSTRIES: Industry[] = [
     iso: 'food',
     text: 'Hygienic tanks, process lines and packaging machinery, checked for finish, function and complete documentation before shipping.',
     services: ['fat', 'qa-qc', 'vendor-assessment', 'pre-shipment'],
+    equipment: ['Hygienic tanks and vessels', 'Process lines and CIP systems', 'Filling, capping and packaging machinery', 'Conveyors and material handling', 'Surface finish and weld records'],
+    codes: ['3-A Sanitary Standards', 'EHEDG guidelines', 'ASME BPE', 'Client specifications'],
   },
   {
     slug: 'manufacturing-heavy-engineering',
@@ -346,10 +385,20 @@ export const INDUSTRIES: Industry[] = [
     iso: 'factory',
     text: 'Heavy fabrications, machined components and assemblies — stage inspection and QA/QC from raw material to final release.',
     services: ['third-party-inspection', 'qa-qc', 'vendor-inspection', 'ndt'],
+    equipment: ['Heavy fabrications and weldments', 'Machined parts and assemblies', 'Gearboxes and mechanical drives', 'Cranes, lifting and material handling', 'Castings and forgings'],
+    codes: ['AWS D1.1', 'ISO 3834', 'EN ISO 5817', 'ASME Sec. IX', 'Client drawings and ITPs'],
   },
 ];
 
 export const getIndustry = (slug: string) => INDUSTRIES.find((i) => i.slug === slug);
+
+/** What the client receives from an inspection. Shown on How we work. */
+export const RECORDS: { title: string; text: string }[] = [
+  { title: 'Inspection report', text: 'What was inspected, against which document, what was found and the photographs that show it.' },
+  { title: 'Inspection release note', text: 'Issued when the item is accepted, so the vendor can ship and your team can pay against it.' },
+  { title: 'Non-conformance report', text: 'Raised for any deviation, with the requirement, the finding and the agreed action until it is closed.' },
+  { title: 'Document review record', text: 'Material certificates, test reports and the dossier checked against the purchase order and the ITP.' },
+];
 
 /* ───────────────────────── Home & shared blocks ───────────────────────── */
 
@@ -363,12 +412,11 @@ export const CAPABILITIES: { title: string; icon: LineIconKey }[] = [
   { title: 'Supplier Audit & Quality Control', icon: 'audit' },
 ];
 
+/** Counts taken from the site's own lists, so they stay true as those lists change. */
 export const STATS = [
-  // TODO: all four figures are placeholders — confirm with VINSPEQ before launch.
-  { value: 10, suffix: '+', label: 'Years of combined field experience' }, // TODO:
-  { value: 500, suffix: '+', label: 'Inspections completed' }, // TODO:
-  { value: 120, suffix: '+', label: 'Vendors inspected' }, // TODO:
-  { value: 2, suffix: '', label: 'Offices — India & Australia' },
+  { value: SERVICES.length, suffix: '', label: 'Inspection services' },
+  { value: INDUSTRIES.length, suffix: '', label: 'Industries served' },
+  { value: 2, suffix: '', label: 'Offices, India and Australia' },
 ];
 
 export const PROCESS: { title: string; text: string; iso: IsoKey }[] = [
@@ -397,27 +445,27 @@ export const PROCESS: { title: string; text: string; iso: IsoKey }[] = [
 export const WHY: { title: string; text: string; icon: LineIconKey }[] = [
   {
     title: 'Independent & impartial',
-    text: 'We have no stake in the vendor or the outcome — only in what the equipment actually is.',
+    text: 'We have no stake in the vendor or the outcome — only in what the equipment actually is. We do not manufacture, sell or repair the equipment we inspect.',
     icon: 'shield',
   },
   {
     title: 'Qualified inspectors',
-    text: 'Engineers and inspectors matched to the discipline, the equipment and the governing code.',
+    text: 'Engineers and inspectors matched to the discipline, the equipment and the governing code. The qualification needed is named in the quotation before anyone is sent.',
     icon: 'hardhat',
   },
   {
     title: 'Fast reporting',
-    text: 'Clear, photo-backed reports issued promptly after each visit, so decisions are not left waiting.',
+    text: 'Clear, photo-backed reports issued promptly after each visit, so decisions are not left waiting. Findings state the requirement, the reading and the result.',
     icon: 'clock',
   },
   {
     title: 'Global coverage',
-    text: 'Coordinated from Hyderabad and Melbourne to reach vendors across India, Australia and beyond.',
+    text: 'Coordinated from Hyderabad and Melbourne to reach vendors across India, Australia and beyond. One coordinator follows your order whichever office the vendor is closest to.',
     icon: 'globe',
   },
   {
     title: 'ISO 9001:2015 quality system',
-    text: 'Our own work runs on a certified quality management system — planned, recorded and reviewed.',
+    text: 'Our own work runs on a certified quality management system — planned, recorded and reviewed. The same report formats are used on every order.',
     icon: 'iso',
   },
 ];
@@ -470,6 +518,20 @@ export const OFFICES: Office[] = [
   },
 ];
 
+/**
+ * Company facts that only the owner can supply. Sections that use them stay hidden while they are empty,
+ * so nothing invented ever appears on the site.
+ */
+export const COMPANY = {
+  founded: null as number | null, // TODO: year founded
+  leadership: [] as { name: string; role: string; bio: string; credentials: string[] }[], // TODO: names, roles, credentials
+  certificates: [
+    // TODO: add the certificate number, certifying body and expiry date once supplied.
+    { name: 'ISO 9001:2015', scope: 'Quality management system for inspection and expediting services', number: null as string | null, issuer: null as string | null, expires: null as string | null },
+  ],
+  qualifications: [] as string[], // TODO: inspector certifications held, e.g. API 510, CSWIP 3.1, ASNT Level II
+};
+
 export const ABOUT = {
   intro:
     'VINSPEQ is an independent inspection and expediting company. We help buyers, EPC contractors and manufacturers verify that equipment is built right, documented right and delivered on time.',
@@ -479,9 +541,9 @@ export const ABOUT = {
   ],
   // TODO: replace placeholder mission & vision with the approved statements.
   mission:
-    'TODO: To give every client an independent, accurate and timely view of the equipment they are buying — so quality issues are found at the vendor’s works, not at site.',
+    'To give every client an independent, accurate and timely view of the equipment they are buying — so quality issues are found at the vendor’s works, not at site.',
   vision:
-    'TODO: To be the inspection and expediting partner project teams trust first, across India, Australia and the markets they source from.',
+    'To be the inspection and expediting partner project teams trust first, across India, Australia and the markets they source from.',
   qualityPolicy: [
     'Deliver inspection and expediting services that meet client requirements and applicable codes.',
     'Remain independent and impartial in every assessment we make.',
@@ -493,7 +555,7 @@ export const ABOUT = {
 export const CTA = {
   headline: 'Need an inspector on-site this week?',
   text: 'Send us the vendor, location and scope. We’ll confirm availability and a quotation quickly.',
-  button: 'Request Inspection',
+  button: 'Request inspection',
 };
 
 /* ───────────────────────── SEO ───────────────────────── */
@@ -519,6 +581,30 @@ export const SEO: Record<string, { title: string; description: string }> = {
     description:
       'Inspection and expediting for oil, gas & chemicals, pharmaceuticals, power & utilities, transportation, food & beverage and heavy engineering.',
   },
+  '/about/quality': {
+    title: 'Accreditations & Quality | VINSPEQ',
+    description: 'ISO 9001:2015 certified quality management, our quality policy and the codes and standards we inspect against.',
+  },
+  '/about/locations': {
+    title: 'Locations | VINSPEQ',
+    description: 'VINSPEQ offices in Hyderabad, India and Melbourne, Australia, coordinating inspectors to vendors worldwide.',
+  },
+  '/how-we-work': {
+    title: 'How We Work | VINSPEQ',
+    description: 'From enquiry to release note: how VINSPEQ plans, performs and reports third-party inspections, with a sample report.',
+  },
+  '/sample-report': {
+    title: 'Sample Inspection Report | VINSPEQ',
+    description: 'An example of the inspection report VINSPEQ issues after a vendor visit. Illustrative data, client details removed.',
+  },
+  '/privacy': {
+    title: 'Privacy Notice | VINSPEQ',
+    description: 'How VINSPEQ collects, uses and protects personal data, under India’s DPDP Act 2023 and Australia’s Privacy Act 1988.',
+  },
+  '/terms': {
+    title: 'Website Terms | VINSPEQ',
+    description: 'Terms of use for the VINSPEQ website.',
+  },
   '/contact': {
     title: 'Contact Us | VINSPEQ',
     description: 'Request an inspection. VINSPEQ offices in Hyderabad, India and Melbourne, Australia.',
@@ -531,5 +617,8 @@ export function seoFor(pathname: string) {
   const m = p.match(/^\/services\/([^/]+)$/);
   const s = m ? getService(m[1]) : undefined;
   if (s) return { title: `${s.title} | VINSPEQ`, description: `${s.short} ${s.overview[0].split('. ')[0]}.` };
+  const mi = p.match(/^\/industries\/([^/]+)$/);
+  const ind = mi ? getIndustry(mi[1]) : undefined;
+  if (ind) return { title: `${ind.title} Inspection | VINSPEQ`, description: ind.text };
   return { title: 'Page not found | VINSPEQ', description: SEO['/'].description };
 }

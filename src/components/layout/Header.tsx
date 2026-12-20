@@ -1,15 +1,16 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
-import { INDUSTRIES, NAV, SERVICES } from '@/data/site';
+import { ABOUT_PAGES, BRAND, INDUSTRIES, NAV, SERVICES } from '@/data/site';
 import { Iso } from '@/components/iso';
 import { Logo } from '@/components/ui/Brand';
 import { Arrow, Button } from '@/components/ui/Button';
 import { TLink } from '@/components/layout/PageTransition';
-import { gsap, prefersReduced, ScrollTrigger } from '@/lib/gsap';
+import { gsap, prefersReduced } from '@/lib/gsap';
 import { getLenis } from '@/lib/motion/useLenis';
 import { cn } from '@/lib/utils';
+import PillNav from '@/components/ui/PillNav/PillNav';
 
-type MegaKey = 'services' | 'industries';
+type MegaKey = 'services' | 'industries' | 'about';
 
 const MEGA: Record<MegaKey, { to: string; label: string; items: { to: string; title: string; text: string; iso: Parameters<typeof Iso>[0]['name'] }[] }> = {
   services: {
@@ -20,9 +21,63 @@ const MEGA: Record<MegaKey, { to: string; label: string; items: { to: string; ti
   industries: {
     to: '/industries',
     label: 'All industries',
-    items: INDUSTRIES.map((i) => ({ to: `/industries#${i.slug}`, title: i.title, text: i.short, iso: i.iso })),
+    items: INDUSTRIES.map((i) => ({ to: `/industries/${i.slug}`, title: i.title, text: i.short, iso: i.iso })),
+  },
+  about: {
+    to: '/contact',
+    label: 'Contact us',
+    items: ABOUT_PAGES.map((p) => ({ to: p.to, title: p.title, text: p.text, iso: p.iso })),
   },
 };
+
+/** Which mega panel is open, and a toggle, for the arrows inside the PillNav items. */
+const MegaCtx = createContext<{ open: MegaKey | null; toggle: (k: MegaKey) => void } | null>(null);
+
+/** Down arrow after a nav label. Clicking it opens that menu instead of following the link. */
+function MegaChevron({ k, label }: { k: MegaKey; label: string }) {
+  const isOpen = useContext(MegaCtx)?.open === k;
+  return (
+    <span
+      className="nav-chev"
+      data-open={isOpen ? '' : undefined}
+      data-mega-toggle={k}
+      title={`${isOpen ? 'Close' : 'Open'} ${label} menu`}
+    >
+      <svg viewBox="0 0 12 12" aria-hidden="true">
+        <path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="square" />
+      </svg>
+    </span>
+  );
+}
+
+const PILL_ITEMS = NAV.map((n) => ({
+  label: n.label,
+  href: n.to,
+  icon: n.mega ? <MegaChevron k={n.mega} label={n.label} /> : undefined,
+}));
+
+/** PillNav renders links with `href`; route them through the page-transition link. */
+function PillLink({ href, children, onClick, ...rest }: { href: string; children?: ReactNode; className?: string; onClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void }) {
+  const ctx = useContext(MegaCtx);
+  return (
+    <TLink
+      to={href}
+      onClick={(e) => {
+        // A click on the arrow opens the menu; anywhere else on the item follows the link.
+        const arrow = (e.target as Element).closest<HTMLElement>('[data-mega-toggle]');
+        if (arrow) {
+          e.preventDefault();
+          ctx?.toggle(arrow.dataset.megaToggle as MegaKey);
+          return;
+        }
+        onClick?.(e);
+      }}
+      {...rest}
+    >
+      {children}
+    </TLink>
+  );
+}
 
 function isActive(pathname: string, to: string) {
   return to === '/' ? pathname === '/' : pathname === to || pathname.startsWith(`${to}/`);
@@ -30,106 +85,96 @@ function isActive(pathname: string, to: string) {
 
 export function Header() {
   const { pathname } = useLocation();
-  const [solid, setSolid] = useState(false);
   const [open, setOpen] = useState<MegaKey | null>(null);
   const [drawer, setDrawer] = useState(false);
-  const closeTimer = useRef(0);
-  const triggers = useRef<Record<string, HTMLButtonElement | null>>({});
+  const headerRef = useRef<HTMLElement>(null);
+  // Swap to the white-lettered logo while the header floats over a dark (.on-dark) section.
+  const [overDark, setOverDark] = useState(false);
+  useEffect(() => {
+    let raf = 0;
+    const probe = () => {
+      raf = 0;
+      const h = headerRef.current;
+      if (!h) return;
+      const y = h.getBoundingClientRect().height / 2;
+      const under = document.elementsFromPoint(32, y).find((el) => !h.contains(el));
+      setOverDark(Boolean(under?.closest('.on-dark')));
+    };
+    const queue = () => { if (!raf) raf = requestAnimationFrame(probe); };
+    probe();
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', queue);
+      window.removeEventListener('resize', queue);
+    };
+  }, [pathname]);
   const baseId = useId();
-
-  // Transparent over the hero → solid navy + blur after 80px.
-  useLayoutEffect(() => {
-    const st = ScrollTrigger.create({ start: 0, end: 'max', onUpdate: (s) => setSolid(s.scroll() > 80), onRefresh: (s) => setSolid(s.scroll() > 80) });
-    setSolid(st.scroll() > 80);
-    return () => st.kill();
-  }, []);
 
   useEffect(() => {
     setOpen(null);
     setDrawer(false);
   }, [pathname]);
 
+  // An open menu closes on Escape or on a click anywhere outside the header and its panel.
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        triggers.current[open]?.focus();
-        setOpen(null);
-      }
+      if (e.key === 'Escape') setOpen(null);
+    };
+    const onDown = (e: PointerEvent) => {
+      if (!headerRef.current?.contains(e.target as Node)) setOpen(null);
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onDown);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', onDown);
+    };
   }, [open]);
 
-  const enter = (k: MegaKey) => {
-    window.clearTimeout(closeTimer.current);
-    setOpen(k);
-  };
-  const leave = () => {
-    closeTimer.current = window.setTimeout(() => setOpen(null), 140);
-  };
+  const mega = useMemo(() => ({ open, toggle: (k: MegaKey) => setOpen((o) => (o === k ? null : k)) }), [open]);
+  const activeTo = NAV.find((n) => isActive(pathname, n.to))?.to ?? '';
 
+  // No bar behind the header: the logo, the nav pill and the button float over the page.
   return (
-    <header
-      className={cn(
-        'fixed inset-x-0 top-0 z-[100] transition-[background-color,box-shadow,backdrop-filter] duration-300',
-        solid || open ? 'border-b border-ink/10 bg-white/95 backdrop-blur-md' : 'bg-transparent',
-      )}
-    >
-      <div className="shell flex h-[var(--header-h)] items-center justify-between gap-6">
-        <TLink to="/" aria-label="VINSPEQ home" className="rounded-md">
-          <Logo tone="dark" />
+    <header ref={headerRef} className="pointer-events-none fixed inset-x-0 top-0 z-[100]">
+      <div className="shell flex h-[var(--header-h)] items-center justify-between gap-6 [&>*]:pointer-events-auto">
+        <TLink to="/" aria-label="VINSPEQ home" className="flex items-center">
+          <Logo tone={overDark ? 'light' : 'dark'} className="h-11" />
         </TLink>
 
-        <nav aria-label="Primary" className="hidden md:block">
-          <ul className="flex items-center gap-1 lg:gap-2">
-            {NAV.map((item) => {
-              const active = isActive(pathname, item.to);
-              const mega = item.mega;
-              const panelId = `${baseId}-${mega}`;
-              return (
-                <li key={item.to} className="relative" onMouseEnter={mega ? () => enter(mega) : undefined} onMouseLeave={mega ? leave : undefined}>
-                  <div className="flex items-center">
-                    <TLink
-                      to={item.to}
-                      aria-current={active ? 'page' : undefined}
-                      className={cn(
-                        'relative rounded-md px-2.5 py-2 text-[14px] font-medium text-ink/70 transition-colors hover:text-ink lg:px-3',
-                        active && 'text-ink after:absolute after:inset-x-3 after:-bottom-0.5 after:h-[2px] after:bg-gold',
-                      )}
-                    >
-                      {item.label}
-                    </TLink>
-                    {mega && (
-                      <button
-                        ref={(el) => (triggers.current[mega] = el)}
-                        type="button"
-                        aria-expanded={open === mega}
-                        aria-controls={panelId}
-                        aria-label={`${item.label} menu`}
-                        onClick={() => setOpen(open === mega ? null : mega)}
-                        className="-ml-1.5 rounded p-1 text-ink/60 hover:text-ink"
-                      >
-                        <svg viewBox="0 0 12 12" className={cn('h-3 w-3 transition-transform', open === mega && 'rotate-180')} aria-hidden="true">
-                          <path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-                        </svg>
-                      </button>
-                    )}
-                  </div>
-                  {mega && <MegaPanel id={panelId} k={mega} open={open === mega} />}
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
+        <div className="hidden md:block">
+          <MegaCtx.Provider value={mega}>
+            <PillNav
+              items={PILL_ITEMS}
+              activeHref={activeTo}
+              linkComponent={PillLink}
+              ariaLabel="Primary"
+              theme="light"
+              surface="glass"
+              itemStyle="plain"
+              hoverEffect="fill"
+              indicator="dot"
+              size="md"
+              collapse="never"
+              highlightColor="#111113"
+              style={{ '--pn-dot': '#1e4fa8' }}
+            />
+          </MegaCtx.Provider>
+          {(['services', 'industries', 'about'] as const).map((k) => (
+            <MegaPanel key={k} id={`${baseId}-${k}`} k={k} open={open === k} />
+          ))}
+        </div>
 
         <div className="flex items-center gap-3">
-          <Button asChild size="md" className="hidden sm:inline-flex">
-            <TLink to="/contact">Request Inspection</TLink>
+          <Button asChild size="md" className="hidden rounded-full sm:inline-flex">
+            <TLink to="/contact">Request inspection</TLink>
           </Button>
           <button
             type="button"
-            className="relative h-11 w-11 rounded-lg border border-ink/20 md:hidden"
+            className="relative h-11 w-11 rounded-full border border-ink/15 bg-white transition-colors hover:bg-steel-100 md:hidden"
             aria-label={drawer ? 'Close menu' : 'Open menu'}
             aria-expanded={drawer}
             aria-controls="mobile-drawer"
@@ -140,7 +185,9 @@ export function Header() {
           </button>
         </div>
       </div>
-      <MobileDrawer open={drawer} onClose={() => setDrawer(false)} />
+      <div className="pointer-events-auto">
+        <MobileDrawer open={drawer} onClose={() => setDrawer(false)} />
+      </div>
     </header>
   );
 }
@@ -164,21 +211,21 @@ function MegaPanel({ id, k, open }: { id: string; k: MegaKey; open: boolean }) {
       ref={ref}
       id={id}
       hidden={!open}
-      className="fixed inset-x-0 top-[var(--header-h)] z-[90]"
+      className="pointer-events-auto fixed inset-x-0 top-[calc(var(--header-h)-4px)] z-[90]"
     >
       {(open || mounted) && (
       <div className="shell">
-        <div className="rounded-b-brand border border-t-0 border-ink/10 bg-white p-6 text-ink shadow-soft">
+        <div className="rounded-brand border border-ink/10 bg-white p-6 text-ink shadow-soft">
           <ul className={cn('grid gap-2', k === 'services' ? 'grid-cols-2 lg:grid-cols-4' : 'grid-cols-2 lg:grid-cols-3')}>
             {data.items.map((it) => (
               <li key={it.to} data-mi="">
                 <TLink to={it.to} className="group flex items-start gap-3 rounded-[10px] p-3 transition-colors hover:bg-steel-100 focus-visible:bg-steel-100">
-                  <span className="grid h-14 w-14 shrink-0 place-items-center rounded-[10px] border border-ink/10 bg-[#f7f7f5] p-1.5">
+                  <span className="grid h-14 w-14 shrink-0 place-items-center rounded-[10px] border border-ink/10 bg-[#f7f7f5] p-2">
                     <Iso name={it.iso} compact className="h-full w-full" />
                   </span>
                   <span>
-                    <span className="block font-display text-[13.5px] font-bold leading-snug text-navy-900 group-hover:text-ink">{it.title}</span>
-                    <span className="mt-1 block text-[12.5px] leading-snug text-muted">{it.text}</span>
+                    <span className="block font-display text-[14px] font-semibold leading-snug text-navy-900 group-hover:text-ink">{it.title}</span>
+                    <span className="mt-1 block text-[13px] leading-snug text-muted">{it.text}</span>
                   </span>
                 </TLink>
               </li>
@@ -186,7 +233,7 @@ function MegaPanel({ id, k, open }: { id: string; k: MegaKey; open: boolean }) {
           </ul>
           <div className="mt-4 flex items-center justify-between border-t border-steel-300 pt-4">
             <p className="text-[13px] text-muted">Independent inspection, delivered from Hyderabad &amp; Melbourne.</p>
-            <TLink to={data.to} className="group inline-flex items-center gap-2 font-display text-[12px] font-bold uppercase tracking-[0.12em] text-royal">
+            <TLink to={data.to} className="group inline-flex items-center gap-2 font-display text-[12px] font-semibold text-royal">
               {data.label} <Arrow />
             </TLink>
           </div>
@@ -200,6 +247,11 @@ function MegaPanel({ id, k, open }: { id: string; k: MegaKey; open: boolean }) {
 function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const { pathname } = useLocation();
+  // One section open at a time; start on the section of the current page.
+  const [section, setSection] = useState<MegaKey | null>(null);
+  useEffect(() => {
+    if (open) setSection((NAV.find((n) => n.mega && isActive(pathname, n.to))?.mega as MegaKey | undefined) ?? null);
+  }, [open, pathname]);
 
   useLayoutEffect(() => {
     const el = ref.current;
@@ -219,10 +271,11 @@ function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => void })
       }
       gsap
         .timeline()
-        .from(el, { yPercent: -100, duration: 0.5, ease: 'power3.inOut' })
-        .from('[data-dl]', { opacity: 0, y: 24, duration: 0.45, stagger: 0.05, ease: 'power3.out' }, '-=0.15');
+        .from(el, { opacity: 0, y: -8, duration: 0.28, ease: 'power2.out' })
+        .from('[data-dl]', { opacity: 0, y: 8, duration: 0.3, stagger: 0.03, ease: 'power2.out' }, '-=0.12');
     }, el);
-    el.querySelector<HTMLElement>('a')?.focus();
+    // Focus the sheet itself, so no link shows a focus ring on open.
+    el.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', onKey);
     return () => {
@@ -238,40 +291,82 @@ function MobileDrawer({ open, onClose }: { open: boolean; onClose: () => void })
       ref={ref}
       id="mobile-drawer"
       hidden={!open}
-      className="fixed inset-x-0 bottom-0 top-[var(--header-h)] z-[95] overflow-y-auto bg-navy-950 md:hidden"
+      tabIndex={-1}
+      className="fixed inset-x-0 bottom-0 top-[var(--header-h)] z-[95] overflow-y-auto border-t border-ink/10 bg-white text-ink outline-none md:hidden"
       data-lenis-prevent=""
     >
-      <div className="bp-grid" aria-hidden="true" />
-      <nav aria-label="Mobile" className="shell relative py-8">
-        <ul className="space-y-1">
-          {NAV.map((item) => (
-            <li key={item.to} data-dl="">
-              <TLink
-                to={item.to}
-                aria-current={isActive(pathname, item.to) ? 'page' : undefined}
-                className="flex items-center justify-between border-b border-white/10 py-4 font-display text-2xl font-extrabold uppercase text-white aria-[current=page]:text-gold"
-              >
-                {item.label}
-                <Arrow className="text-gold" />
-              </TLink>
-              {item.mega === 'services' && (
-                <ul className="grid grid-cols-1 gap-1 py-3 sm:grid-cols-2">
-                  {SERVICES.map((s) => (
-                    <li key={s.slug}>
-                      <TLink to={`/services/${s.slug}`} className="block rounded-md py-1.5 text-[15px] text-white/70 hover:text-white">
-                        {s.title}
-                      </TLink>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </li>
-          ))}
+      <nav aria-label="Mobile" className="shell flex min-h-full flex-col pb-8 pt-2">
+        <ul>
+          {NAV.map((item) => {
+            const k = item.mega as MegaKey | undefined;
+            const expanded = k !== undefined && section === k;
+            const current = isActive(pathname, item.to);
+            return (
+              <li key={item.to} data-dl="" className="border-b border-ink/10">
+                {k ? (
+                  <button
+                    type="button"
+                    aria-expanded={expanded}
+                    aria-controls={`mnav-${k}`}
+                    onClick={() => setSection((s) => (s === k ? null : k))}
+                    className="flex h-16 w-full items-center justify-between text-left font-display text-[22px] font-medium tracking-tight transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-royal"
+                  >
+                    <span className="flex items-center gap-3">
+                      {item.label}
+                      {current && <span className="h-1.5 w-1.5 rounded-full bg-royal" aria-label="current section" />}
+                    </span>
+                    <svg viewBox="0 0 12 12" aria-hidden="true" className={cn('h-4 w-4 text-ink/50 transition-transform duration-200', expanded && 'rotate-180')}>
+                      <path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+                    </svg>
+                  </button>
+                ) : (
+                  <TLink
+                    to={item.to}
+                    aria-current={current ? 'page' : undefined}
+                    className="flex h-16 items-center justify-between font-display text-[22px] font-medium tracking-tight focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-royal"
+                  >
+                    <span className="flex items-center gap-3">
+                      {item.label}
+                      {current && <span className="h-1.5 w-1.5 rounded-full bg-royal" aria-hidden="true" />}
+                    </span>
+                    <Arrow className="text-ink/50" />
+                  </TLink>
+                )}
+                {k && (
+                  <div id={`mnav-${k}`} hidden={!expanded} className="pb-4">
+                    <ul className="space-y-1">
+                      {MEGA[k].items.map((s) => (
+                        <li key={s.to}>
+                          <TLink
+                            to={s.to}
+                            aria-current={pathname === s.to ? 'page' : undefined}
+                            className="flex min-h-12 items-center gap-3 rounded-[10px] px-2 py-2 transition-colors hover:bg-steel-100 focus-visible:bg-steel-100 aria-[current=page]:bg-steel-100"
+                          >
+                            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[8px] border border-ink/10 bg-[#f7f7f5] p-1.5">
+                              <Iso name={s.iso} compact className="h-full w-full" />
+                            </span>
+                            <span className="text-[15px] leading-snug text-ink/80">{s.title}</span>
+                          </TLink>
+                        </li>
+                      ))}
+                    </ul>
+                    <TLink to={MEGA[k].to} className="mt-2 inline-flex h-10 items-center gap-2 px-2 text-[14px] font-medium text-royal">
+                      {MEGA[k].label} <Arrow />
+                    </TLink>
+                  </div>
+                )}
+              </li>
+            );
+          })}
         </ul>
-        <div data-dl="" className="mt-8">
-          <Button asChild size="lg" className="w-full">
-            <TLink to="/contact">Request Inspection</TLink>
+        <div data-dl="" className="mt-auto pt-8">
+          <Button asChild size="lg" className="w-full rounded-full">
+            <TLink to="/contact">Request inspection</TLink>
           </Button>
+          <p className="mt-4 text-center text-[13px] text-muted">
+            <a href={`mailto:${BRAND.email}`} className="text-ink/70 underline-offset-4 hover:underline">{BRAND.email}</a>
+            <span className="mx-2 text-ink/30">·</span>Hyderabad &amp; Melbourne
+          </p>
         </div>
       </nav>
     </div>

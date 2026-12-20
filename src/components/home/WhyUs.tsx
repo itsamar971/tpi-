@@ -6,7 +6,14 @@ import { fadeOnly, gsap, useGsap } from '@/lib/gsap';
 import { cn } from '@/lib/utils';
 
 /** WHY VINSPEQ — items slide in from alternating sides, icon strokes draw. */
-export function WhyUs({ variant = 'steel', divider = 'rule', from }: { variant?: Variant; divider?: DividerType; from?: Variant }) {
+export function WhyUs({
+  variant = 'steel',
+  divider = 'rule',
+  from,
+  eyebrow = 'Why VINSPEQ',
+  title = 'Impartial findings, qualified people, fast reports',
+  intro = 'Five reasons project teams and manufacturers bring us in.',
+}: { variant?: Variant; divider?: DividerType; from?: Variant; eyebrow?: string; title?: string; intro?: string }) {
   const ref = useRef<HTMLElement>(null);
   const dark = variant === 'dark' || variant === 'navy';
   useGsap(ref, ({ reduced, desktop }) => {
@@ -24,7 +31,7 @@ export function WhyUs({ variant = 'steel', divider = 'rule', from }: { variant?:
     <Section ref={ref} variant={variant} divider={divider} from={from} aria-labelledby="why-title">
       <div className="shell grid gap-12 lg:grid-cols-[0.9fr_1.1fr]">
         <div className="lg:sticky lg:top-32 lg:self-start">
-          <SectionHeader id="why-title" eyebrow="Why VINSPEQ" title="Impartial findings. Qualified people. Fast reports." intro="Five reasons project teams and manufacturers bring us in." />
+          <SectionHeader id="why-title" eyebrow={eyebrow} title={title} intro={intro} />
         </div>
         <ul className="grid gap-4 sm:grid-cols-2">
           {WHY.map((w, i) => (
@@ -42,8 +49,8 @@ export function WhyUs({ variant = 'steel', divider = 'rule', from }: { variant?:
                   <LineIcon name={w.icon} className="h-8 w-8" strokeWidth={2} />
                 </span>
                 <div>
-                  <h3 className={cn('font-display text-[17px] font-bold', dark ? 'text-white' : 'text-navy-900')}>{w.title}</h3>
-                  <p className={cn('mt-2 text-[14.5px] leading-relaxed', dark ? 'text-white/70' : 'text-muted')}>{w.text}</p>
+                  <h3 className={cn('font-display text-[17px] font-semibold', dark ? 'text-white' : 'text-navy-900')}>{w.title}</h3>
+                  <p className={cn('mt-2 text-[15px] leading-relaxed', dark ? 'text-white/70' : 'text-muted')}>{w.text}</p>
                 </div>
               </div>
             </li>

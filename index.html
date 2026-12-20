@@ -69,8 +69,110 @@
         "knowsAbout": ["Third-party inspection", "Vendor inspection", "QA/QC", "Factory acceptance testing", "Non-destructive testing", "Expediting", "Pre-shipment inspection"]
       }
     </script>
+    <style>
+      /* First-visit loading screen: the plasma table cuts and paints the mark (public/loader). */
+      #vq-loader{position:fixed;inset:0;z-index:9999;background:#fff;display:grid;place-items:center;overflow:hidden;transition:opacity .7s ease}
+      #vq-loader.vq-l-out{opacity:0;pointer-events:none}
+      #vq-loader .vq-l-bar{width:min(240px,60vw);height:2px;background:#e4e4e0;border-radius:0;overflow:hidden;margin-top:6px}
+      #vq-loader .vq-l-bar i{display:block;height:100%;background:#0E2541;border-radius:0;transform-origin:0 50%;transform:scaleX(0);transition:transform .25s linear}
+      .vq-l-fly{position:fixed;left:0;top:0;width:245px;height:201px;transform-origin:0 0;z-index:10000;pointer-events:none;will-change:transform}
+      #vq-loader .vq-l-inner{width:min(94vw,1040px);display:grid;justify-items:center;gap:6px;padding:16px;box-sizing:border-box}
+      #vq-loader .vq-l-stage{width:100%;aspect-ratio:960/540}
+      #vq-loader .vq-l-word{font:800 clamp(28px,4vw,44px)/1 Montserrat,system-ui,sans-serif;letter-spacing:-.01em;color:#0E2541;opacity:0;transform:translateY(8px);transition:opacity .6s ease,transform .6s ease}
+      #vq-loader.vq-l-named .vq-l-word{opacity:1;transform:none}
+      #vq-loader .vq-l-status{margin:4px 0 0;font:500 12px/1.4 ui-monospace,Menlo,Consolas,monospace;color:#8c8c90;min-height:1.4em}
+      #vq-loader .vq-l-skip{position:absolute;right:20px;bottom:18px;border:0;background:none;font:500 13px/1 system-ui,sans-serif;color:#8c8c90;cursor:pointer;padding:8px}
+      #vq-loader .vq-l-skip:hover{color:#0E2541}
+      #vq-loader.iso{--anatomy-page:#fff;--anatomy-card:#fff;--anatomy-paper:#fff;background:#fff}
+      html.vq-loading,html.vq-loading body{overflow:hidden}
+    </style>
   </head>
   <body>
+    <div id="vq-loader" role="status" aria-label="Loading VINSPEQ">
+      <div class="vq-l-inner">
+        <div class="vq-l-stage"></div>
+        <div class="vq-l-word" aria-hidden="true">VINSPEQ</div>
+        <div class="vq-l-bar" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+        <p class="vq-l-status">Loading</p>
+      </div>
+      <button class="vq-l-skip" type="button">Skip</button>
+    </div>
+    <script>
+      (function () {
+        var el = document.getElementById('vq-loader');
+        var root = document.documentElement;
+        root.classList.add('vq-loading');
+        var cutDone = false, pageReady = false, gone = false, machine = null;
+        var status = el.querySelector('.vq-l-status');
+        var bar = el.querySelector('.vq-l-bar'), fill = bar.firstElementChild, anim = 0;
+        function progress() {
+          var p = cutDone && pageReady ? 1 : Math.min(anim, pageReady ? 0.99 : 0.9);
+          fill.style.transform = 'scaleX(' + p.toFixed(3) + ')';
+          bar.setAttribute('aria-valuenow', String(Math.round(p * 100)));
+        }
+        // The painted part leaves the machine and settles into the header logo.
+        function fly() {
+          var mark = machine && machine.mark && machine.mark();
+          var target = document.querySelector('header a[aria-label="VINSPEQ home"] img');
+          if (!mark || !target || !cutDone || !mark.getScreenCTM()) return false;
+          var m = mark.getScreenCTM(), r = target.getBoundingClientRect();
+          if (!r.width) return false;
+          var vb = [60, 45, 245, 201];
+          var from = 'matrix(' + [m.a, m.b, m.c, m.d, m.a * vb[0] + m.c * vb[1] + m.e, m.b * vb[0] + m.d * vb[1] + m.f].join(',') + ')';
+          var k = Math.min(r.width / vb[2], r.height / vb[3]);
+          var to = 'matrix(' + [k, 0, 0, k, r.left + (r.width - vb[2] * k) / 2, r.top + (r.height - vb[3] * k) / 2].join(',') + ')';
+          var img = document.createElement('img');
+          img.src = target.getAttribute('src');
+          img.alt = '';
+          img.className = 'vq-l-fly';
+          img.style.transform = from;
+          document.body.appendChild(img);
+          machine.hidePart();
+          target.style.visibility = 'hidden';
+          var a = img.animate(
+            [{ transform: from }, { transform: to }],
+            { duration: 1200, easing: 'cubic-bezier(.65,0,.25,1)', fill: 'forwards' }
+          );
+          a.onfinish = function () { target.style.visibility = ''; img.remove(); };
+          return true;
+        }
+        function close() {
+          if (gone) return;
+          gone = true;
+          var flying = false;
+          try { flying = fly(); } catch (e) {}
+          el.classList.add('vq-l-out');
+          root.classList.remove('vq-loading');
+          document.dispatchEvent(new Event('vq-loader-done'));
+          setTimeout(function () { if (machine) machine.stop(); if (el.parentNode) el.parentNode.removeChild(el); }, flying ? 1400 : 800);
+        }
+        function maybe() { progress(); if (cutDone && pageReady) setTimeout(close, 500); }
+        window.addEventListener('load', function () { pageReady = true; maybe(); });
+        el.querySelector('.vq-l-skip').addEventListener('click', close);
+        window.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+        setTimeout(close, 14000); // never hold the site hostage
+        document.addEventListener('vq-plasma-ready', function () {
+          var X = window.__vqPlasma, stage = el.querySelector('.vq-l-stage');
+          var style = document.createElement('style');
+          style.textContent = X.STYLE;
+          document.head.appendChild(style);
+          el.classList.add('iso');
+          el.setAttribute('data-theme', 'light');
+          stage.innerHTML = X.STAGE;
+          machine = X.mountPlasma(stage.querySelector('[data-plasma]'), {
+            status: status,
+            onFrame: function (p) { anim = p; progress(); },
+            onPhase: function (label) { if (label === 'Part out') el.classList.add('vq-l-named'); },
+            onDone: function () { el.classList.add('vq-l-named'); cutDone = true; maybe(); },
+          });
+        });
+        var s = document.createElement('script');
+        s.src = '/loader/plasma-loader.js';
+        s.async = true;
+        s.onerror = function () { cutDone = true; maybe(); };
+        document.head.appendChild(s);
+      })();
+    </script>
     <noscript>VINSPEQ — independent third-party inspection, expediting and QA/QC services. Please enable JavaScript to view this site.</noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>

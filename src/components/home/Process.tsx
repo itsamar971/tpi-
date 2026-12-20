@@ -1,18 +1,20 @@
 import { useRef } from 'react';
 import { PROCESS } from '@/data/site';
+import { PROCESS_DETAIL } from '@/data/content';
 import { Iso } from '@/components/iso';
 import { Section, SectionHeader, type DividerType, type Variant } from '@/components/layout/Section';
 import { fadeOnly, gsap, useGsap } from '@/lib/gsap';
 
 /** Top-level parts of an iso illustration, for "assemble" tweens. */
-const partsOf = (el: Element) => el.querySelectorAll(':scope svg > g, :scope svg > ellipse');
+// Each step's figure is an anatomy SVG loaded after mount: animate its frame (.iso), not its parts.
+const partsOf = (el: Element) => el.querySelectorAll(':scope .iso');
 
 /**
  * PROCESS — desktop (≥900px): section pins, the track scrolls horizontally,
  * a gold line scales across it, and each step's iso icon assembles as the line
  * reaches it. Below 900px: a vertical stack with a scrubbed vertical line.
  */
-export function Process({ divider = 'notch', from = 'steel', variant = 'dark' }: { divider?: DividerType; from?: Variant; variant?: Variant }) {
+export function Process({ divider = 'notch', from = 'steel', variant = 'dark', detailed = false }: { divider?: DividerType; from?: Variant; variant?: Variant; detailed?: boolean }) {
   const ref = useRef<HTMLElement>(null);
 
   useGsap(ref, ({ desktop, reduced }) => {
@@ -71,18 +73,18 @@ export function Process({ divider = 'notch', from = 'steel', variant = 'dark' }:
             <ol className="relative flex flex-col gap-12 md:flex-row md:gap-0">
               {PROCESS.map((p, i) => (
                 <li key={p.title} data-step="" className="relative pl-16 md:w-[min(38vw,480px)] md:pl-0 md:pr-16">
-                  <span data-dot="" className="absolute left-0 top-0 grid h-10 w-10 place-items-center rounded-full border-2 border-ink bg-white font-display text-[13px] font-extrabold text-ink">
+                  <span data-dot="" className="absolute left-0 top-0 grid h-10 w-10 place-items-center rounded-full border-2 border-ink bg-white font-display text-[13px] font-semibold text-ink">
                     {String(i + 1).padStart(2, '0')}
                   </span>
                   <div className="md:pt-16">
                     <div className="h-44 w-56 md:h-60 md:w-72">
                       <Iso name={p.iso} className="h-full w-full" />
                     </div>
-                    <h3 data-copy="" className="mt-6 font-display text-h3 font-extrabold uppercase">
+                    <h3 data-copy="" className="mt-6 font-display text-h3 font-semibold">
                       {p.title}
                     </h3>
                     <p data-copy="" className="mt-3 max-w-sm text-[15px] leading-relaxed text-muted">
-                      {p.text}
+                      {detailed ? PROCESS_DETAIL[i] : p.text}
                     </p>
                   </div>
                 </li>

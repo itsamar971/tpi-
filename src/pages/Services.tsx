@@ -1,53 +1,65 @@
 import { useRef } from 'react';
-import { getService } from '@/data/site';
+import { getService, SERVICE_FAMILIES } from '@/data/site';
+import { FAMILY_CHOOSE, SERVICES_FAQ } from '@/data/content';
+import { Faq } from '@/components/layout/Faq';
 import { PageHero } from '@/components/layout/PageHero';
-import { Section, SectionHeader } from '@/components/layout/Section';
+import { Section } from '@/components/layout/Section';
 import { CtaBand } from '@/components/layout/CtaBand';
 import { TLink } from '@/components/layout/PageTransition';
-import { ServicesGrid } from '@/components/home/ServicesGrid';
-import { Process } from '@/components/home/Process';
-import { Iso } from '@/components/iso';
-import { Arrow, Button } from '@/components/ui/Button';
-import { fadeOnly, gsap, useGsap } from '@/lib/gsap';
+import { ServiceCard } from '@/components/home/ServicesGrid';
+import { Arrow } from '@/components/ui/Button';
+import { gsap, ScrollTrigger, useGsap } from '@/lib/gsap';
 
-function FeaturedTpi() {
-  const s = getService('third-party-inspection')!;
+/** Services grouped by what the buyer needs: inspection, supply chain, people. */
+function Families() {
   const ref = useRef<HTMLElement>(null);
   useGsap(ref, ({ reduced, desktop }) => {
-    const subs = ref.current!.querySelectorAll('[data-sub]');
-    if (reduced) return void fadeOnly(subs, ref.current!);
-    gsap
-      .timeline({ scrollTrigger: { trigger: ref.current!.querySelector('[data-subs]'), start: 'top 82%', once: true } })
-      .from(subs, { opacity: 0, y: desktop ? 50 : 24, rotateX: desktop ? -25 : 0, transformPerspective: 800, transformOrigin: '50% 0%', duration: 0.8, stagger: 0.12, ease: 'power3.out' })
-      .from(ref.current!.querySelectorAll('[data-sub] [data-ico]'), { scale: 0.6, opacity: 0, duration: 0.5, stagger: 0.12, ease: 'back.out(2)' }, 0.3);
+    const cards = ref.current!.querySelectorAll('[data-card]');
+    gsap.set(cards, { opacity: 0, y: reduced ? 0 : desktop ? 50 : 24 });
+    const batch = ScrollTrigger.batch(cards, {
+      start: 'top 90%',
+      once: true,
+      onEnter: (b) => gsap.to(b, { opacity: 1, y: 0, duration: reduced ? 0.6 : 0.8, stagger: 0.09, ease: reduced ? 'none' : 'power3.out', overwrite: true }),
+    });
+    return () => batch.forEach((t) => t.kill());
   });
+
   return (
-    <Section ref={ref} variant="light" aria-labelledby="featured-title">
-      <div className="shell">
-        <div className="grid items-end gap-8 lg:grid-cols-[1.2fr_0.8fr]">
-          <SectionHeader id="featured-title" eyebrow="Featured service" title={s.title} intro={s.overview[0]} />
-          <div className="lg:justify-self-end">
-            <Button asChild variant="navy" size="lg">
-              <TLink to={`/services/${s.slug}`}>
-                Explore TPI <Arrow />
-              </TLink>
-            </Button>
+    <Section ref={ref} variant="light" aria-label="Services by group">
+      <div className="shell space-y-20">
+        {SERVICE_FAMILIES.map((f, fi) => (
+          <div key={f.title} className="grid gap-8 lg:grid-cols-[280px_1fr]">
+            <div>
+              <p className="font-mono text-[12px] text-muted">{String(fi + 1).padStart(2, '0')}</p>
+              <h2 className="mt-2 font-display text-[clamp(1.5rem,2.4vw,2rem)] font-semibold leading-tight text-navy-900">{f.title}</h2>
+              <p className="mt-3 text-[15px] leading-relaxed text-muted">{f.text}</p>
+              {FAMILY_CHOOSE[f.title] && <p className="mt-4 border-t border-ink/10 pt-4 text-[14px] leading-relaxed text-ink/80">{FAMILY_CHOOSE[f.title]}</p>}
+            </div>
+            <ul className="grid gap-5 sm:grid-cols-2">
+              {f.slugs.map((slug, i) => (
+                <ServiceCard key={slug} s={getService(slug)!} index={i} />
+              ))}
+            </ul>
           </div>
+        ))}
+      </div>
+    </Section>
+  );
+}
+
+/** One line pointing to the shared workflow, which now lives on its own page. */
+function WorkflowLink() {
+  return (
+    <Section variant="steel" divider="rule" aria-labelledby="wf-title">
+      <div className="shell flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+        <div className="max-w-2xl">
+          <h2 id="wf-title" className="font-display text-h3 font-semibold text-navy-900">Every service runs on the same workflow</h2>
+          <p className="mt-3 text-[16px] leading-relaxed text-muted">An agreed ITP, inspection at the right points, a factual report and a release note only when the item is accepted.</p>
+          <p className="mt-2 text-[16px] leading-relaxed text-muted">Most orders combine services: vendor assessment before the order, stage inspection during it and pre-shipment release at the end.</p>
         </div>
-        <ul data-subs="" className="mt-12 grid gap-5 md:grid-cols-3">
-          {s.subServices!.map((sub, i) => (
-            <li key={sub.title} data-sub="" className="relative overflow-hidden rounded-brand border border-steel-300 bg-white p-7">
-              <span data-ico="" className="grid h-12 w-12 place-items-center rounded-full border border-ink/15 bg-white font-display text-[14px] font-extrabold text-ink">
-                {String(i + 1).padStart(2, '0')}
-              </span>
-              <h3 className="mt-5 font-display text-[18px] font-bold text-navy-900">{sub.title}</h3>
-              <p className="mt-2 text-[15px] leading-relaxed text-muted">{sub.text}</p>
-              <div className="pointer-events-none absolute -bottom-6 -right-6 h-28 w-28 opacity-[0.12]" aria-hidden="true">
-                <Iso name={(['flange', 'power', 'utprobe'] as const)[i]} compact className="h-full w-full" />
-              </div>
-            </li>
-          ))}
-        </ul>
+        <TLink to="/how-we-work" className="group inline-flex items-center gap-2 font-display text-[14px] font-semibold text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink">
+          See how we work <Arrow />
+        </TLink>
       </div>
     </Section>
   );
@@ -59,13 +71,13 @@ export default function Services() {
       <PageHero
         eyebrow="Services"
         title="Inspection, expediting & QA/QC services"
-        intro="Independent verification at every stage — from vendor assessment and ITP review to stage inspection, FAT, NDT, expediting and final release."
+        intro="Order one service or combine them into one programme. Each is delivered by qualified inspectors against your purchase order and ITP."
         iso="factory"
         crumbs={[{ label: 'Home', to: '/' }, { label: 'Services' }]}
       />
-      <FeaturedTpi />
-      <ServicesGrid variant="steel" divider="angle" from="light" eyebrow="All services" title="Choose the service you need" intro="Each service can be ordered on its own or combined into a single inspection programme." />
-      <Process variant="light" divider="notch" from="steel" />
+      <Families />
+      <WorkflowLink />
+      <Faq items={SERVICES_FAQ} title="Questions before you order" />
       <CtaBand />
     </>
   );

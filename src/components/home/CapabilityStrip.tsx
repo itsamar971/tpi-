@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { CAPABILITIES } from '@/data/site';
+import { CAPABILITY_TEXT } from '@/data/content';
 import { LineIcon } from '@/components/icons/LineIcons';
 import { Section } from '@/components/layout/Section';
 import { fadeOnly, gsap, useGsap } from '@/lib/gsap';
@@ -29,7 +30,10 @@ export function CapabilityStrip() {
               className={`group flex flex-col gap-4 rounded-brand border border-white/10 bg-white/[0.03] p-5 transition-colors hover:border-gold/50 hover:bg-white/[0.06] ${i === 4 ? 'col-span-2 sm:col-span-1' : ''}`}
             >
               <LineIcon name={c.icon} className="h-11 w-11 text-gold" strokeWidth={1.8} />
-              <span className="font-display text-[14px] font-bold leading-snug text-white">{c.title}</span>
+              <span>
+                <span className="block font-display text-[14px] font-semibold leading-snug text-white">{c.title}</span>
+                {CAPABILITY_TEXT[c.title] && <span className="mt-2 block text-[13px] leading-snug text-white/60">{CAPABILITY_TEXT[c.title]}</span>}
+              </span>
             </li>
           ))}
         </ul>

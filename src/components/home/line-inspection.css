@@ -1,0 +1,75 @@
+/* Line inspection section: the drawing, its live colours and the step controls. */
+.li-art { width: 100%; aspect-ratio: 980 / 547; }
+.li-art > svg { display: block; width: 100%; height: auto; }
+.li-art-placeholder { position: absolute; inset: 0; }
+
+/* Clickable controls in the drawing. */
+.li-art [data-name^="pendant"], .li-art [data-name="control.estop"], .li-art [data-name="control.collar"] { cursor: pointer; }
+
+/* The pendant: a yellow box with a red and a green button. */
+.li-art [data-name="pendant"] .iso-fill, .li-art [data-name="pendant"] .iso-shade { fill: #e0b000; }
+.li-art [data-name="pendant"] .iso-top { fill: #ffd21f; }
+.li-art [data-name="pendant.red"] .iso-fill, .li-art [data-name="pendant.red"] .iso-shade, .li-art [data-name="pendant.red"] .iso-top,
+.li-art [data-name="control.estop"] .iso-fill, .li-art [data-name="control.estop"] .iso-shade { fill: #d8402f; }
+.li-art [data-name="control.estop"] .iso-top { fill: #ef6a58; }
+.li-art [data-name="pendant.green"] .iso-fill, .li-art [data-name="pendant.green"] .iso-shade, .li-art [data-name="pendant.green"] .iso-top,
+.li-art [data-name="control.start"] .iso-fill, .li-art [data-name="control.start"] .iso-shade, .li-art [data-name="control.start"] .iso-top { fill: #1f9a52; }
+.li-art [data-name="control.collar"] .iso-fill, .li-art [data-name="control.collar"] .iso-shade, .li-art [data-name="control.collar"] .iso-top { fill: #f2c200; }
+.li-art [data-name="loto.lock"] .iso-fill, .li-art [data-name="loto.lock"] .iso-shade { fill: #d8402f; }
+.li-art [data-name="loto.lock"] .iso-top { fill: #ef6a58; }
+.li-art .li-tag { fill: #d8402f; }
+.li-art [data-name^="pendant"]:hover, .li-art [data-name="control.estop"]:hover { filter: brightness(1.12); }
+
+/* Beacon: off lenses are pale, the one that applies is lit. */
+.li-art [data-name="beacon.green"] :is(.iso-fill, .iso-shade, .iso-top) { fill: #cfe6d7; }
+.li-art [data-name="beacon.amber"] :is(.iso-fill, .iso-shade, .iso-top) { fill: #f2e2bd; }
+.li-art [data-name="beacon.red"] :is(.iso-fill, .iso-shade, .iso-top) { fill: #f0d0cb; }
+.li-art svg[data-state="run"] [data-name="beacon.green"] :is(.iso-fill, .iso-shade, .iso-top) { fill: #22b35e; }
+.li-art svg[data-state="hold"] [data-name="beacon.amber"] :is(.iso-fill, .iso-shade, .iso-top) { fill: #f0a400; }
+.li-art svg[data-state="stop"] [data-name="beacon.red"] :is(.iso-fill, .iso-shade, .iso-top) { fill: #e23a28; }
+.li-art svg[data-state="run"] [data-name="beacon.green"],
+.li-art svg[data-state="hold"] [data-name="beacon.amber"],
+.li-art svg[data-state="stop"] [data-name="beacon.red"] { filter: drop-shadow(0 0 4px currentColor); }
+.li-art svg[data-state="run"] [data-name="beacon.green"] { color: #22b35e; }
+.li-art svg[data-state="hold"] [data-name="beacon.amber"] { color: #f0a400; animation: li-blink 1.1s steps(2, jump-none) infinite; }
+.li-art svg[data-state="stop"] [data-name="beacon.red"] { color: #e23a28; }
+@keyframes li-blink { 50% { opacity: 0.55; } }
+
+/* Torch light, hoist rope, checklist ticks, the drill buzzing. */
+.li-art .li-beam { fill: #ffd84d; opacity: 0.32; mix-blend-mode: multiply; pointer-events: none; }
+.li-art .li-overlay { pointer-events: none; }
+.li-art .li-rope { fill: none; stroke: var(--anatomy-lo); stroke-width: 1.1px; vector-effect: non-scaling-stroke; }
+.li-art .li-tick { opacity: 0; transition: opacity 0.25s; }
+.li-art .li-tick.is-on { opacity: 1; }
+.li-art .li-buzz { animation: li-buzz 0.09s linear infinite alternate; transform-box: fill-box; transform-origin: center; }
+@keyframes li-buzz { to { transform: translate(0.3px, -0.2px); } }
+
+/* Controls under the drawing. */
+.li-btn { display: inline-flex; align-items: center; gap: 8px; height: 40px; min-width: 40px; justify-content: center; padding: 0 14px; border-radius: 8px; border: 1px solid rgb(10 10 10 / 0.14); background: #fff; color: #0a0a0a; font-size: 14px; font-weight: 500; transition: border-color 0.2s, background 0.2s; }
+.li-btn:hover:not(:disabled) { border-color: rgb(10 10 10 / 0.4); }
+.li-btn:disabled { opacity: 0.35; cursor: default; }
+.li-btn.is-primary { background: #0a0a0a; color: #fff; border-color: #0a0a0a; }
+.li-btn.is-primary:hover { background: #222; }
+.li-btn:focus-visible, .li-dot:focus-visible { outline: 2px solid #1e4fa8; outline-offset: 2px; }
+.li-dot { width: 8px; height: 8px; border-radius: 4px; background: rgb(10 10 10 / 0.18); transition: width 0.25s, background 0.25s; }
+.li-dot.is-on { width: 20px; background: #0a0a0a; }
+.li-key { display: inline-block; min-width: 20px; padding: 0 4px; border: 1px solid rgb(10 10 10 / 0.18); border-bottom-width: 2px; border-radius: 4px; text-align: center; font-size: 11px; line-height: 16px; }
+.li-box { display: inline-flex; width: 16px; height: 16px; border: 1px solid rgb(10 10 10 / 0.25); border-radius: 4px; }
+.li-box svg { width: 100%; height: 100%; fill: none; stroke: #1e4fa8; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 12; stroke-dashoffset: 12; transition: stroke-dashoffset 0.3s; }
+.li-box.is-on { border-color: #1e4fa8; }
+.li-box.is-on svg { stroke-dashoffset: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .li-art .li-buzz, .li-art svg[data-state="hold"] [data-name="beacon.amber"] { animation: none; }
+}
+
+/* Hi-vis bands on vests and overalls, yellow walkway lines. */
+.li-art .li-band :is(.iso-fill, .iso-shade) { fill: #d9b400; }
+.li-art .li-band .iso-top { fill: #f2cf1d; }
+.li-art .li-walk path { stroke: #e0b400; stroke-width: 1.6px; }
+
+/* Phones: zoom in on the line and let the empty corners of the bay fall outside the frame. */
+.li-stage { overflow: hidden; }
+@media (max-width: 639px) {
+  .li-art { width: 170%; margin-left: -28%; }
+}

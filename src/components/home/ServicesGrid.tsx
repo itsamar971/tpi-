@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { SERVICES, type Service } from '@/data/site';
+import { SERVICE_COPY } from '@/data/content';
 import { Iso } from '@/components/iso';
 import { Section, SectionHeader, type DividerType, type Variant } from '@/components/layout/Section';
 import { TLink } from '@/components/layout/PageTransition';
@@ -9,21 +10,18 @@ import { gsap, ScrollTrigger, useGsap } from '@/lib/gsap';
 export function ServiceCard({ s, index }: { s: Service; index: number }) {
   return (
     <li data-card="" className="sweep lift h-full overflow-hidden rounded-brand bg-white shadow-soft">
-      <span className="sweep-edge sweep-t" aria-hidden="true" />
-      <span className="sweep-edge sweep-r" aria-hidden="true" />
-      <span className="sweep-edge sweep-b" aria-hidden="true" />
-      <span className="sweep-edge sweep-l" aria-hidden="true" />
       <TLink to={`/services/${s.slug}`} className="flex h-full flex-col p-6 outline-none">
         <div className="flex items-start justify-between">
           <span className="relative grid h-24 w-28 place-items-center overflow-hidden rounded-[12px] border border-ink/10 bg-[#f7f7f5] p-2">
             <Iso name={s.iso} compact className="sweep-icon relative h-full w-full" />
           </span>
-          <span className="font-display text-[12px] font-bold tracking-[0.2em] text-steel-300">{String(index + 1).padStart(2, '0')}</span>
+          <span className="font-display text-[12px] font-semibold text-steel-300">{String(index + 1).padStart(2, '0')}</span>
         </div>
-        {s.featured && <span className="mt-5 w-fit rounded-full bg-gold px-2.5 py-0.5 font-display text-[10px] font-bold uppercase tracking-[0.16em] text-white">Featured</span>}
-        <h3 className={`${s.featured ? 'mt-2' : 'mt-5'} font-display text-[17px] font-bold leading-snug text-navy-900`}>{s.title}</h3>
-        <p className="mt-2 flex-1 text-[14px] leading-relaxed text-muted">{s.short}</p>
-        <span className="mt-5 inline-flex items-center gap-2 font-display text-[11.5px] font-bold uppercase tracking-[0.14em] text-royal">
+        {s.featured && <span className="mt-5 w-fit font-display text-[13px] font-medium text-royal">Featured</span>}
+        <h3 className={`${s.featured ? 'mt-2' : 'mt-5'} font-display text-[17px] font-semibold leading-snug text-navy-900`}>{s.title}</h3>
+        <p className="mt-2 text-[14px] leading-relaxed text-muted">{s.short}</p>
+        {SERVICE_COPY[s.slug] && <p className="mt-3 flex-1 border-t border-ink/10 pt-3 text-[13px] leading-snug text-ink/70">{SERVICE_COPY[s.slug].use}</p>}
+        <span className="mt-5 inline-flex items-center gap-2 font-display text-[13px] font-semibold text-royal">
           View service <Arrow />
         </span>
       </TLink>
@@ -31,7 +29,7 @@ export function ServiceCard({ s, index }: { s: Service; index: number }) {
   );
 }
 
-/** SERVICES — cards batch in with ScrollTrigger.batch; hover = lift, icon tilt, gold border sweep (CSS). */
+/** SERVICES — cards batch in with ScrollTrigger.batch; hover = slight lift and a blue border ring (CSS). */
 export function ServicesGrid({
   variant = 'steel',
   divider = 'rule',

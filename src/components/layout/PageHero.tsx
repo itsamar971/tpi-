@@ -29,7 +29,6 @@ export function PageHero({
     ref,
     ({ reduced, desktop }) => {
       const root = ref.current!;
-      const parts = root.querySelectorAll('[data-art] svg > g, [data-art] svg > ellipse');
       if (reduced) {
         gsap.from([...root.querySelectorAll('[data-ph]'), root.querySelector('[data-art]')], { opacity: 0, duration: 0.7, stagger: 0.08, ease: 'none' });
         return;
@@ -40,8 +39,8 @@ export function PageHero({
         .from(root.querySelectorAll('[data-ph="pre"]'), { opacity: 0, y: 10, duration: 0.5, stagger: 0.06 })
         .from(split.words, { yPercent: 110, duration: 0.9, stagger: 0.06, ease: 'power4.out' }, 0.1)
         .from(root.querySelectorAll('[data-ph="post"]'), { opacity: 0, y: 18, duration: 0.7, stagger: 0.08 }, 0.5)
-        .from(parts, { opacity: 0, y: desktop ? -60 : -30, duration: 0.7, stagger: 0.08, ease: 'back.out(1.7)' }, 0.25)
-        .from(root.querySelectorAll('[data-art] polyline'), { drawSVG: 0, duration: 0.8, stagger: 0.05 }, 0.7);
+        // The figure loads its SVG after mount, so animate its frame rather than its parts.
+        .from(root.querySelector('[data-art]'), { opacity: 0, y: desktop ? -40 : -20, duration: 0.9, ease: 'power3.out' }, 0.25);
       return () => split.revert();
     },
     [title],
@@ -49,9 +48,9 @@ export function PageHero({
   );
 
   return (
-    <section ref={ref} className="relative isolate overflow-hidden border-b border-ink/10 bg-[#f7f7f5] pb-16 pt-[calc(var(--header-h)+40px)] text-ink md:pb-24 md:pt-[calc(var(--header-h)+64px)]" aria-labelledby="page-title">
+    <section ref={ref} className="relative isolate overflow-hidden border-b border-ink/10 bg-[#f7f7f5] pb-16 pt-[calc(var(--header-h)+20px)] text-ink md:pb-24 md:pt-[calc(var(--header-h)+12px)]" aria-labelledby="page-title">
       <div className="bp-grid bp-grid--light -z-10" aria-hidden="true" />
-      <div className="shell grid items-center gap-10 md:grid-cols-[1.15fr_0.85fr]">
+      <div className="shell grid items-start gap-10 md:grid-cols-[1.15fr_0.85fr]">
         <div>
           <nav data-ph="pre" aria-label="Breadcrumb">
             <ol className="flex flex-wrap items-center gap-2 text-[13px] text-muted">
@@ -74,7 +73,7 @@ export function PageHero({
           <p data-ph="pre" className="eyebrow mt-8">
             {eyebrow}
           </p>
-          <h1 id="page-title" tabIndex={-1} className="mt-4 text-[clamp(2.25rem,5.2vw,4.25rem)] uppercase leading-[1.02] outline-none">
+          <h1 id="page-title" tabIndex={-1} className="mt-4 text-[clamp(2.25rem,5.2vw,4.25rem)] leading-[1.02] outline-none">
             {title}
           </h1>
           {intro && (
@@ -85,8 +84,6 @@ export function PageHero({
           {children && <div data-ph="post">{children}</div>}
         </div>
         <div data-art="" className="relative mx-auto w-full max-w-[440px]">
-          <div className="absolute inset-[8%] -z-10 rounded-full border border-ink/10" aria-hidden="true" />
-          <div className="absolute inset-[22%] -z-10 rounded-full border border-dashed border-ink/15" aria-hidden="true" />
           <Iso name={iso} className="h-auto w-full" />
         </div>
       </div>

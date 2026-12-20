@@ -35,7 +35,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               <path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#FFFFFF" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
             <div className="flex-1">
-              <p className="font-display text-sm font-bold">{toast.title}</p>
+              <p className="font-display text-sm font-semibold">{toast.title}</p>
               {toast.text && <p className="mt-1 text-sm text-white/75">{toast.text}</p>}
             </div>
             <button type="button" onClick={() => setToast(null)} className="rounded p-1 text-white/60 hover:text-white" aria-label="Dismiss notification">

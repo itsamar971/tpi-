@@ -38,9 +38,9 @@ export default {
         prose: '64ch',
       },
       fontSize: {
-        eyebrow: ['0.75rem', { lineHeight: '1.4', letterSpacing: '0.2em' }],
-        h1: ['clamp(2.75rem, 8vw, 6.5rem)', { lineHeight: '0.95', letterSpacing: '-0.01em' }],
-        h2: ['clamp(1.875rem, 3.6vw, 3rem)', { lineHeight: '1.08', letterSpacing: '-0.01em' }],
+        eyebrow: ['0.875rem', { lineHeight: '1.4', letterSpacing: '0' }],
+        h1: ['clamp(2.5rem, 5.2vw, 4.25rem)', { lineHeight: '1.02', letterSpacing: '-0.02em' }],
+        h2: ['clamp(1.875rem, 3.4vw, 2.75rem)', { lineHeight: '1.1', letterSpacing: '-0.015em' }],
         h3: ['clamp(1.25rem, 1.8vw, 1.5rem)', { lineHeight: '1.2' }],
         lede: ['clamp(1.05rem, 1.4vw, 1.25rem)', { lineHeight: '1.6' }],
       },

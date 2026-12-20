@@ -29,7 +29,7 @@ export function CtaBand({ headline = CTA.headline, text = CTA.text, to = '/conta
       </div>
       <div data-cta="" className="shell flex flex-col items-start justify-between gap-8 py-16 md:flex-row md:items-center md:py-20">
         <div className="max-w-2xl">
-          <h2 id="cta-title" className="text-[clamp(1.75rem,3.4vw,2.75rem)] uppercase leading-[1.05] text-white">
+          <h2 id="cta-title" className="text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.05] text-white">
             {headline}
           </h2>
           <p data-cta-rest="" className="mt-4 text-[17px] text-white/70">
@@ -39,7 +39,7 @@ export function CtaBand({ headline = CTA.headline, text = CTA.text, to = '/conta
         <div data-cta-rest="">
           <TLink
             to={to}
-            className="group inline-flex h-14 items-center gap-3 rounded-[10px] bg-gold px-8 font-display text-[13px] font-bold uppercase tracking-[0.1em] text-white transition-colors hover:bg-white hover:text-navy-950 focus-visible:outline-white"
+            className="group inline-flex h-14 items-center gap-3 rounded-none bg-gold px-8 font-display text-[13px] font-semibold text-white transition-colors hover:bg-white hover:text-navy-950 focus-visible:outline-white"
           >
             {button} <Arrow />
           </TLink>

@@ -1,29 +1,29 @@
 import { Hero } from '@/components/home/Hero';
 import { CapabilityStrip } from '@/components/home/CapabilityStrip';
-import { AboutPreview } from '@/components/home/AboutPreview';
 import { ServicesGrid } from '@/components/home/ServicesGrid';
-import { Process } from '@/components/home/Process';
+import { LineInspection } from "@/components/home/LineInspection";
 import { IndustriesGrid } from '@/components/home/IndustriesGrid';
-import { WhyUs } from '@/components/home/WhyUs';
-import { GlobalPresence } from '@/components/home/GlobalPresence';
+import { SampleReportTeaser } from '@/components/home/SampleReportTeaser';
+import { Problems } from '@/components/home/Problems';
+import { WhereWeWork } from '@/components/home/WhereWeWork';
 import { CtaBand } from '@/components/layout/CtaBand';
 
 /**
- * Section rhythm (no two neighbours share a background):
- * hero paper → capabilities black → about white → services paper → process white
- * → industries paper → why white → presence black → CTA black
+ * Home is a short guide to the site: what we do, for which industries, and what you get.
+ * Company story, process and locations live on their own pages.
+ * Rhythm: hero paper → capabilities black → services white → industries paper → sample white → problems paper → map white → CTA black
  */
 export default function Home() {
   return (
     <>
       <Hero />
       <CapabilityStrip />
-      <AboutPreview />
-      <ServicesGrid variant="steel" divider="rule" />
-      <Process variant="light" divider="rule" />
+      <ServicesGrid variant="light" divider="none" />
+      <LineInspection variant="light" divider="rule" from="light" />
       <IndustriesGrid variant="steel" divider="rule" />
-      <WhyUs variant="light" divider="rule" />
-      <GlobalPresence variant="dark" divider="angle" from="light" />
+      <SampleReportTeaser variant="light" divider="rule" />
+      <Problems variant="steel" divider="rule" />
+      <WhereWeWork variant="light" divider="rule" />
       <CtaBand />
     </>
   );
